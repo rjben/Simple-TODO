@@ -1,0 +1,40 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  tasksCreated Task[]   @relation("CreatedTasks")
+  tasksAssigned Task[]  @relation("AssignedTasks")
+}
+
+model Task {
+  id           String   @id @default(cuid())
+  title        String
+  description  String
+  dueDate      DateTime
+  status       String
+  createdBy    User     @relation("CreatedTasks", fields: [createdById], references: [id])
+  createdById  String
+  assignedTo   User?    @relation("AssignedTasks", fields: [assignedToId], references: [id])
+  assignedToId String?
+  tags         Tag[]    @relation("TaskTags")
+}
+
+model Tag {
+  id    String @id @default(cuid())
+  name  String
+  tasks Task[] @relation("TaskTags")
+}
