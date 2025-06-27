@@ -2,6 +2,8 @@ import {prisma} from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import {User} from "@/lib/generated/prisma";
 import {ERROR_MESSAGES} from "@/lib/const/error";
+import {sendEmail} from "@/lib/mail";
+import {confirmationMailTemplate} from "@/lib/template/auth/confirmation-mail";
 
 export async function createUser({ username, name, email, password }: Omit<User, "passwordHash"> & { password: string }) {
     const existingUser = await prisma.user.findUnique({
@@ -45,10 +47,23 @@ export async function createUser({ username, name, email, password }: Omit<User,
         }
     })
 
-    // await sendVerificationEmail(email, token)
+    await sendVerificationEmail(user, token)
 
     // Mask the password hash in the response
     user.passwordHash = "************************"
 
     return user
 }
+
+async function sendVerificationEmail({ email, name }: User, token: string) {
+
+    const fullUrl = process.env.NEXT_BASE_URL + "/api/auth/verify?token=" + token;
+
+    await sendEmail({
+        to: email,
+        subject: "Verify your email address",
+        name: name,
+        body: confirmationMailTemplate(fullUrl),
+    })
+}
+

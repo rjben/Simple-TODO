@@ -9,17 +9,34 @@ import {Input} from "@/components/ui/input"
 import {Label} from "@/components/ui/label"
 import Link from "next/link";
 import {useLoginForm} from "@/hooks/useLoginForm";
-import {TriangleAlert} from "lucide-react";
+import {CheckCircle, TriangleAlert} from "lucide-react";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
+import {useSearchParams} from "next/navigation";
 
 export function LoginForm() {
 
-    const { formData, handleChange, handleSubmit, isLoading, error } = useLoginForm();
+    const {formData, handleChange, handleSubmit, isLoading, error} = useLoginForm();
+
+    const emailVerified = useSearchParams().get("emailVerified");
 
     return (
         <div className={"flex flex-col gap-6"}>
             <Card>
                 <CardHeader className="text-center">
+                    {/* Change the alert color to green*/}
+                    {emailVerified && (
+                        <Alert className={"text-left flex gap-2 items-center success text-white bg-green-700 "}>
+                            <div>
+                                <CheckCircle/>
+                            </div>
+                            <div>
+                                <AlertTitle>Email verified successfully</AlertTitle>
+                                <AlertDescription>
+                                    You can now log in with your credentials.
+                                </AlertDescription>
+                            </div>
+                        </Alert>
+                    )}
                     <CardTitle className="text-xl">Hello!!!!</CardTitle>
                     <CardDescription>
                         Please enter your email and password
@@ -48,7 +65,7 @@ export function LoginForm() {
                                         <span
                                             className="ml-auto text-sm underline-offset-4 hover:underline"
                                         >
-                                            <Link href={"/auth/login/forgot-password"}>
+                                            <Link href={"/authentification/login/forgot-password"}>
                                                 Forgot your password?
                                             </Link>
                                         </span>
@@ -71,7 +88,7 @@ export function LoginForm() {
                             </div>
                             <div className="text-center text-sm">
                                 Don&apos;t have an account?{" "}
-                                <Link href={"/auth/register"}>
+                                <Link href={"/authentification/register"}>
                                     <span className="underline underline-offset-4">
                                         Sign up
                                     </span>
@@ -83,12 +100,12 @@ export function LoginForm() {
                 {error && <CardFooter>
                     <Alert variant="destructive" className={"flex gap-2 items-center"}>
                         <div>
-                            <TriangleAlert />
+                            <TriangleAlert/>
                         </div>
                         <div>
                             <AlertTitle>Error occurred</AlertTitle>
                             <AlertDescription>
-                                { error || "An unexpected error occurred. Please try again later." }
+                                {error || "An unexpected error occurred. Please try again later."}
                             </AlertDescription>
                         </div>
                     </Alert>

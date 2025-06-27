@@ -1,6 +1,4 @@
 // This file contains constants for error messages used in the application.
-import {string} from "zod";
-
 export const ERROR_MESSAGES = {
     METHOD_NOT_ALLOWED: "Method not allowed",
     USER_ALREADY_EXISTS: "User already exists with this username",
@@ -15,4 +13,5 @@ export const ERROR_MESSAGES = {
     NAME_REQUIRED: "Name is required",
     UNKNOW_ERROR: "An unknown error occurred",
     EMAIL_ALREADY_USED: "Email is already used, another account is registered with this email",
+    SMTP_CONNECTION_FAILED: "SMTP transport verification failed"
 };
