@@ -13,11 +13,11 @@ type Credentials = Partial<Record<"email" | "password", unknown>>
 const checkCredentials = async (credentials: Credentials): Promise<User | null> => {
     let user: User | null = null
 
-    const { email, password } = await signInSchema.parseAsync(credentials)
+    const { username, password } = await signInSchema.parseAsync(credentials)
 
     // Find the user in the database
     user = await prisma.user.findUnique({
-        where: { email },
+        where: { username: username },
     })
 
     // The user is null if the email does not exist
@@ -28,13 +28,10 @@ const checkCredentials = async (credentials: Credentials): Promise<User | null> 
     // Hash and compare the password using bcrypt
     const isValidUser = await bcrypt.compare(password, user.passwordHash)
 
-    if(!isValidUser) {
+    // Avoid authenticating the user if the password is incorrect
+    // Or if the user is not verified
+    if(!isValidUser || !user.emailVerified) {
         return null;
-    }
-
-    // Verify the email is verified
-    if (!user.emailVerified) {
-        throw new Error("Email not verified.");
     }
 
     // return JSON object with the user data
@@ -48,13 +45,9 @@ export const { handlers, auth, signIn } = NextAuth({
                 email: {},
                 password: {},
             },
-            authorize: async (credentials):  Promise<User | null | undefined> =>{
+            authorize: async (credentials):  Promise<User | null | undefined | { error: string }> =>{
                 try {
-                    const user = await checkCredentials(credentials);
-                    if (!user) {
-                        return null;
-                    }
-                    return user;
+                    return await checkCredentials(credentials);
                 } catch (error) {
                     if (error instanceof ZodError) {
                         // Return `null` to indicate that the credentials are invalid

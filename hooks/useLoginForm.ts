@@ -6,7 +6,7 @@ import {useRouter} from "next/navigation";
 
 export const useLoginForm = () => {
     const [formData, setFormData] = useState<z.infer<typeof signInSchema>>({
-        email: '',
+        username: '',
         password: ''
     });
 
@@ -31,22 +31,18 @@ export const useLoginForm = () => {
         setIsLoading(true)
         setError('');
 
-        const { email, password } = formData;
+        const { username, password } = formData;
 
         try {
             const result = await signIn('credentials', {
-                email,
+                username: username,
                 password,
                 redirect: false
             })
 
             // Check if the sign-in was successful
             if (result?.error) {
-                if (result.error === 'Email not verified') {
-                    setError('Please verify your email before logging in.')
-                } else {
-                    setError('Email or password is incorrect.')
-                }
+                setError('Username or password is incorrect. Or verify your inbox for a verification email if you just registered.');
             } else {
                 router.push(redirectTo)
             }
