@@ -30,13 +30,13 @@ export function LoginForm() {
                         <div className="grid gap-6">
                             <div className="grid gap-6">
                                 <div className="grid gap-2">
-                                    <Label htmlFor="email">Email</Label>
+                                    <Label htmlFor="email">Username</Label>
                                     <Input
-                                        id="email"
-                                        type="email"
-                                        placeholder="m@example.com"
-                                        name="email"
-                                        value={formData.email}
+                                        id="username"
+                                        type="text"
+                                        placeholder="Your username"
+                                        name="username"
+                                        value={formData.username}
                                         onChange={handleChange}
                                         className={error ? "border-red-500 focus:ring-red-500" : ""}
                                         required
@@ -56,6 +56,7 @@ export function LoginForm() {
                                     <Input
                                         id="password"
                                         type="password"
+                                        placeholder="Your password"
                                         minLength={8}
                                         maxLength={32}
                                         name="password"
