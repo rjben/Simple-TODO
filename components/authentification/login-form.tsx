@@ -1,13 +1,21 @@
+"use client";
+
 import {Button} from "@/components/ui/button"
 import {
     Card,
-    CardContent, CardDescription, CardHeader, CardTitle
+    CardContent, CardDescription, CardFooter, CardHeader, CardTitle
 } from "@/components/ui/card"
 import {Input} from "@/components/ui/input"
 import {Label} from "@/components/ui/label"
 import Link from "next/link";
+import {useLoginForm} from "@/hooks/useLoginForm";
+import {TriangleAlert} from "lucide-react";
+import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 
 export function LoginForm() {
+
+    const { formData, handleChange, handleSubmit, isLoading, error } = useLoginForm();
+
     return (
         <div className={"flex flex-col gap-6"}>
             <Card>
@@ -18,7 +26,7 @@ export function LoginForm() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <form>
+                    <form onSubmit={handleSubmit}>
                         <div className="grid gap-6">
                             <div className="grid gap-6">
                                 <div className="grid gap-2">
@@ -27,6 +35,10 @@ export function LoginForm() {
                                         id="email"
                                         type="email"
                                         placeholder="m@example.com"
+                                        name="email"
+                                        value={formData.email}
+                                        onChange={handleChange}
+                                        className={error ? "border-red-500 focus:ring-red-500" : ""}
                                         required
                                     />
                                 </div>
@@ -36,20 +48,29 @@ export function LoginForm() {
                                         <span
                                             className="ml-auto text-sm underline-offset-4 hover:underline"
                                         >
-                                            <Link href={"/authentification/login/forgot-password"}>
+                                            <Link href={"/auth/login/forgot-password"}>
                                                 Forgot your password?
                                             </Link>
                                         </span>
                                     </div>
-                                    <Input id="password" type="password" required/>
+                                    <Input
+                                        id="password"
+                                        type="password"
+                                        minLength={8}
+                                        maxLength={32}
+                                        name="password"
+                                        value={formData.password}
+                                        onChange={handleChange}
+                                        className={error ? "border-red-500 focus:ring-red-500" : ""}
+                                        required/>
                                 </div>
-                                <Button type="submit" className="w-full">
+                                <Button type="submit" className="w-full" disabled={isLoading}>
                                     Login
                                 </Button>
                             </div>
                             <div className="text-center text-sm">
                                 Don&apos;t have an account?{" "}
-                                <Link href={"/authentification/register"}>
+                                <Link href={"/auth/register"}>
                                     <span className="underline underline-offset-4">
                                         Sign up
                                     </span>
@@ -58,6 +79,19 @@ export function LoginForm() {
                         </div>
                     </form>
                 </CardContent>
+                {error && <CardFooter>
+                    <Alert variant="destructive" className={"flex gap-2 items-center"}>
+                        <div>
+                            <TriangleAlert />
+                        </div>
+                        <div>
+                            <AlertTitle>Error occurred</AlertTitle>
+                            <AlertDescription>
+                                { error || "An unexpected error occurred. Please try again later." }
+                            </AlertDescription>
+                        </div>
+                    </Alert>
+                </CardFooter>}
             </Card>
         </div>
     )
