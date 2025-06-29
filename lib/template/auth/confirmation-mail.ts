@@ -1,4 +1,28 @@
-export const confirmationMailTemplate = (token: string) =>  `
+type ConfirmationMailOptions = {
+    title: string;
+    description: string;
+    buttonText: string;
+}
+
+/**
+ * Generates an HTML email template for account confirmation.
+ * @param token
+ * @param options
+ * @property {string} options.title - The title of the email.
+ * @property {string} options.description - The description of the email.
+ * @property {string} options.buttonText - The text for the confirmation button.
+ *
+ * @returns {string} The HTML string for the confirmation email.
+ */
+export const confirmationMailTemplate = (
+    token: string,
+    options: ConfirmationMailOptions = {
+        title: "Welcome Aboard TODO APP - Confirm Your Registration",
+        description: `Thanks for signing up! We’re thrilled to have you here.
+      To complete your registration and activate your account, click the button below. It only takes a second!`,
+        buttonText: "Confirm My Account"
+    }
+): string =>  `
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -54,12 +78,11 @@ export const confirmationMailTemplate = (token: string) =>  `
 </head>
 <body>
   <div class="email-container">
-    <h1>Welcome Aboard TODO APP– Confirm Your Registration</h1>
+    <h1>${options.title}</h1>
     <p>
-      Thanks for signing up! We’re thrilled to have you here.
-      To complete your registration and activate your account, click the button below. It only takes a second!
+        ${options.description}
     </p>
-    <a class="button" href="${token}">Confirm My Account</a>
+    <a class="button" href="${token}">${options.buttonText}</a>
     <div class="footer">
       If you didn’t create this account, just ignore this email.
     </div>
