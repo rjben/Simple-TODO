@@ -13,5 +13,8 @@ export const ERROR_MESSAGES = {
     NAME_REQUIRED: "Name is required",
     UNKNOW_ERROR: "An unknown error occurred",
     EMAIL_ALREADY_USED: "Email is already used, another account is registered with this email",
-    SMTP_CONNECTION_FAILED: "SMTP transport verification failed"
+    SMTP_CONNECTION_FAILED: "SMTP transport verification failed",
+    USER_NOT_FOUND: "User with this email does not exist.",
+    FAILED_PASSWORD_RESET: "Failed to reset password. Please try again.",
+    INVALID_TOKEN: "Invalid token",
 };

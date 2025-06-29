@@ -1,5 +1,5 @@
 import {ERROR_MESSAGES} from "@/lib/const/error";
-import {verifyEmail} from "@/lib/auth/auth-verifyUser";
+import {verifyToken} from "@/lib/auth/auth-verifyToken";
 import {NextRequest, NextResponse} from "next/server";
 
 export async function GET(req: NextRequest) {
@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
     }
 
     try {
-        const result = await verifyEmail(token);
+        const result = await verifyToken(token);
 
         if (result) {
             // Redirect to the login page after successful verification
