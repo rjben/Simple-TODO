@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import {NextResponse} from "next/server";
 import {auth} from "@/lib/auth/auth-signIn";
 import {Task} from "@/lib/generated/prisma";
 import {TaskSchema} from "@/lib/zod/task-schema";
@@ -14,13 +14,13 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
 
     // Verify if the user is authenticated
     if (!session) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        return NextResponse.json({error: "Unauthorized"}, {status: 401});
     }
 
-    const body  = await req.body as Task;
+    const body = await req.body as Task;
     const parsed = TaskSchema.safeParse(body);
     if (!parsed.success) {
-        return NextResponse.json({ error: parsed.error, status: 401 });
+        return NextResponse.json({error: parsed.error, status: 401});
     }
 
     // Extract the task data from the parsed body
@@ -44,8 +44,8 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
             tags: {
                 // Code to avoid duplicate tags
                 connectOrCreate: tags?.map(name => ({
-                    where: { name },
-                    create: { name }
+                    where: {name},
+                    create: {name}
                 }))
             },
             createdById: session.user?.id || "", // the authenticated user's ID
@@ -56,5 +56,5 @@ export default async function POST(req: NextApiRequest, res: NextApiResponse) {
         },
     });
 
-    return NextResponse.json(task, { status: 201});
+    return NextResponse.json(task, {status: 201});
 }
