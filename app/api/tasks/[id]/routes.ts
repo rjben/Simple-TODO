@@ -1,23 +1,23 @@
 import {auth} from "@/lib/auth/auth-signIn";
-import {NextRequest, NextResponse} from "next/server";
+import {NextResponse} from "next/server";
 import {Task} from "@/lib/generated/prisma";
 import {TaskSchema} from "@/lib/zod/task-schema";
 import {prisma} from "@/lib/prisma";
 import {ERROR_MESSAGES} from "@/lib/const/error";
 import {NextApiRequest, NextApiResponse} from "next";
 
-export async function PUT(req: NextApiRequest, res: NextApiResponse, { params: {id} }: { params: { id: string } }) {
+export async function PUT(req: NextApiRequest, res: NextApiResponse, {params: {id}}: { params: { id: string } }) {
 
     const session = await auth(req, res);
 
     // Verify if the user is authenticated
     if (!session) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        return NextResponse.json({error: "Unauthorized"}, {status: 401});
     }
 
     // Check if the ID is provided
     if (!id) {
-        return NextResponse.json({ error: "Task ID is required" }, { status: 400 });
+        return NextResponse.json({error: "Task ID is required"}, {status: 400});
     }
 
     const body = await req.body as Task;
@@ -25,7 +25,7 @@ export async function PUT(req: NextApiRequest, res: NextApiResponse, { params: {
     const parsed = TaskSchema.safeParse(body);
 
     if (!parsed.success) {
-        return NextResponse.json({ error: parsed.error, status: 401 });
+        return NextResponse.json({error: parsed.error, status: 401});
     }
 
     // Extract the task data from the parsed body
@@ -40,16 +40,16 @@ export async function PUT(req: NextApiRequest, res: NextApiResponse, { params: {
 
     // Verify if the task is created by the authenticated user
     const existingTask = await prisma.task.findUnique({
-        where: { id }
+        where: {id}
     });
 
     if (!existingTask || existingTask.createdById !== session?.user?.id) {
-        return NextResponse.json({ error: ERROR_MESSAGES.TASK_FORBIDDEN }, { status: 403 });
+        return NextResponse.json({error: ERROR_MESSAGES.TASK_FORBIDDEN}, {status: 403});
     }
 
     // Update the task in the database
     const updatedTask = await prisma.task.update({
-        where: { id },
+        where: {id},
         data: {
             title,
             description,
@@ -59,8 +59,8 @@ export async function PUT(req: NextApiRequest, res: NextApiResponse, { params: {
             tags: {
                 // Code to avoid duplicate tags
                 connectOrCreate: tags.map(name => ({
-                    where: { name },
-                    create: { name }
+                    where: {name},
+                    create: {name}
                 }))
             },
         },
@@ -70,31 +70,31 @@ export async function PUT(req: NextApiRequest, res: NextApiResponse, { params: {
         },
     });
 
-    return NextResponse.json(updatedTask, { status: 200 });
+    return NextResponse.json(updatedTask, {status: 200});
 }
 
-export async function DELETE(req: NextApiRequest, res: NextApiResponse, { params: {id} }: { params: { id: string } }) {
+export async function DELETE(req: NextApiRequest, res: NextApiResponse, {params: {id}}: { params: { id: string } }) {
     const session = await auth(req, res);
 
     // Verify if the user is authenticated
     if (!session) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        return NextResponse.json({error: "Unauthorized"}, {status: 401});
     }
 
     // Check if the ID is provided
     if (!id) {
-        return NextResponse.json({ error: "Task ID is required" }, { status: 400 });
+        return NextResponse.json({error: "Task ID is required"}, {status: 400});
     }
 
     // Verify if the task is created by the authenticated user
     const existingTask = await prisma.task.findUnique({
-        where: { id }
+        where: {id}
     });
 
     if (!existingTask || existingTask.createdById !== session?.user?.id) {
-        return NextResponse.json({ error: ERROR_MESSAGES.TASK_FORBIDDEN }, { status: 403 });
+        return NextResponse.json({error: ERROR_MESSAGES.TASK_FORBIDDEN}, {status: 403});
     }
 
-    await prisma.task.delete({ where: { id } });
-    return NextResponse.json({ success: true }, { status: 200 });
+    await prisma.task.delete({where: {id}});
+    return NextResponse.json({success: true}, {status: 200});
 }
