@@ -22,5 +22,6 @@ export const ERROR_MESSAGES = {
     DUE_DATE_REQUIRED: "Due date is required and must be a valid date",
     DESCRIPTION_REQUIRED: "Description is required",
     YOU_MUST_ASSIGN_TASK: "You must assign a task to a user",
-    TASK_FORBIDDEN: "Forbidden: You can only update tasks you created."
+    TASK_FORBIDDEN: "Forbidden: You can only update tasks you created.",
+    CREATED_BY_REQUIRED: "Created by ID is required",
 };
