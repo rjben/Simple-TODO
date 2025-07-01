@@ -76,10 +76,10 @@ export const getCreatedAssignedTask = async () : Promise<GetCreatedAssignedTaskP
         // Count Done, In Progress, and Todo tasks
         const todoCount = taskWithArrayTags.filter(task => task.status === "TODO").length;
         const inProgressCount = taskWithArrayTags.filter(task => task.status === "IN_PROGRESS").length;
-        const doneCount = taskWithArrayTags.filter(task => task.status === "COMPLETED").length;
+        const doneCount = taskWithArrayTags.filter(task => task.status === "DONE").length;
 
         // Count overdue tasks
-        const overdueCount = taskWithArrayTags.filter(task => isOverdue(task.dueDate)).length;
+        const overdueCount = taskWithArrayTags.filter(task => isOverdue(task.dueDate) && task.status !== "DONE").length;
 
         return {
             taskWithArrayTags,

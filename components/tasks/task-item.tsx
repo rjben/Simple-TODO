@@ -12,7 +12,7 @@ import {useRouter} from "next/navigation";
 import {useSession} from "next-auth/react";
 
 type TaskProps = {
-    task: Task & { tags?: string[], createdBy: User, assignedTo?: User | null };
+    task: Task & { tags?: string[], createdBy?: User, assignedTo?: User | null };
 }
 export default function TaskItem({
                                      task: {
@@ -30,23 +30,23 @@ export default function TaskItem({
     const session = useSession();
 
     // Is the creator
-    const isCreator = session?.data?.user?.email === createdBy.email;
+    const isCreator = session?.data?.user?.email === createdBy?.email;
 
     // Is the task overdue?
-    const isTaskOverdue = isOverdue(dueDate);
+    const isTaskOverdue = isOverdue(dueDate) && status !== "DONE";
 
     // Determine the color based on the task status
     const taskStatusColor = isTaskOverdue ? "border-red-500 bg-red-100" :
         (status === "TODO" ? "border-l-gray-500  bg-gray-100" :
             status === "IN_PROGRESS" ? "border-l-blue-500  bg-blue-100" :
-                status === "COMPLETED" ? "border-l-green-500  bg-green-100" : "")
+                status === "DONE" ? "border-l-green-500  bg-green-100" : "")
 
 
     // Badge color based on the task status
     const badgeStatusColor = isTaskOverdue ? "border-red-500  bg-red-200 text-red-500" :
         (status === "TODO" ? "border-gray-500  bg-gray-200 text-gray-500" :
             status === "IN_PROGRESS" ? "border-blue-500  bg-blue-200 text-blue-500" :
-                status === "COMPLETED" ? "border-green-500  bg-green-200 text-green-500" : "")
+                status === "DONE" ? "border-green-500  bg-green-200 text-green-500" : "")
 
     // Use Next.js router for navigation
     const router = useRouter();

@@ -32,7 +32,7 @@ export default async function TaskDashboard() {
                 </div>
             </CardHeader>
             <CardContent>
-                <TaskList tasks={tasks}/>
+                <TaskList tasks={tasks ?? []}/>
             </CardContent>
         </Card>
     )

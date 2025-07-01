@@ -37,11 +37,17 @@ export function UserInfo({
         <DropdownMenu>
             <DropdownMenuTrigger>
                 <DropdownMenuLabel className="p-0 font-normal">
-                    <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                        <Avatar className="h-8 w-8 rounded-lg font-bold">
-                            <AvatarFallback
-                                className="rounded-lg">{takeFirstLetters(name)}</AvatarFallback>
-                        </Avatar>
+                    <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm hover:bg-gray-100 rounded-lg">
+                        <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                            <Avatar className="h-8 w-8 rounded-lg">
+                                <AvatarFallback
+                                    className="rounded-lg">{takeFirstLetters(name)}</AvatarFallback>
+                            </Avatar>
+                            <div className="grid flex-1 text-left text-sm leading-tight">
+                                <span className="truncate font-medium ">{name}</span>
+                                <span className="truncate text-xs">{email}</span>
+                            </div>
+                        </div>
                     </div>
                 </DropdownMenuLabel>
             </DropdownMenuTrigger>

@@ -3,7 +3,7 @@ import TaskItem from "@/components/tasks/task-item";
 import {SessionProvider} from "next-auth/react";
 
 type taskListProps = {
-    tasks: (Task & { createdBy: User })[];
+    tasks: (Task & { createdBy?: User })[];
 }
 
 export default function TaskList({ tasks }: taskListProps) {
