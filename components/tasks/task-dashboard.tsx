@@ -15,7 +15,13 @@ export default async function TaskDashboard() {
         <Card className="w-full">
             <CardHeader className={"flex flex-col sm:flex-row"}>
                 <div className={"flex-auto"}>
-                    <CardTitle className={"scroll-m-20 text-3xl font-extrabold tracking-tight text-balance"}>YOUR TASKS (1)</CardTitle>
+                    <CardTitle className={"scroll-m-20 text-3xl font-extrabold tracking-tight text-balance"}>
+                        YOUR TASKS ({
+                        (stats?.todoCount || 0) +
+                        (stats?.inProgressCount || 0) +
+                        (stats?.doneCount || 0)
+                    })
+                    </CardTitle>
                     <CardDescription>
                         Click on ‘Add Task’ to create a new task on the right.<br/>
                     </CardDescription>
