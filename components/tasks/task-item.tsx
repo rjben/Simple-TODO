@@ -59,7 +59,8 @@ export default function TaskItem({
                     method: "DELETE",
                 });
                 if (!response.ok) {
-                    throw new Error("Failed to delete task");
+                    toast.error("Failed to delete task");
+                    return;
                 }
 
                 // Update the UI
