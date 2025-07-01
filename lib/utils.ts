@@ -14,3 +14,28 @@ export function cn(...inputs: ClassValue[]) {
 export function takeFirstLetters(str: string): string {
     return str.split(' ').map(e => e[0]).slice(0, 2).join('').toUpperCase();
 }
+
+/**
+ * Format a date to a more readable format.
+ * @param date
+ * @returns {string} The formatted date string.
+ */
+export function formatDueDate(date: string | Date): string {
+    const options: Intl.DateTimeFormatOptions = {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+    };
+    return new Date(date).toLocaleDateString(undefined, options);
+}
+
+/**
+ * Check if a task is overdue based on its due date.
+ * @param dueDate - The due date of the task, can be a string or Date object.
+ * @returns {boolean} True if the task is overdue, false otherwise.
+ */
+export function isOverdue(dueDate: string | Date): boolean {
+    const now = new Date();
+    const taskDueDate = new Date(dueDate);
+    return taskDueDate < now;
+}

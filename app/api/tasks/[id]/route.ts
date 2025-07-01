@@ -73,13 +73,20 @@ export async function PUT(req: NextApiRequest, res: NextApiResponse, {params: {i
     return NextResponse.json(updatedTask, {status: 200});
 }
 
-export async function DELETE(req: NextApiRequest, res: NextApiResponse, {params: {id}}: { params: { id: string } }) {
-    const session = await auth(req, res);
-
+export const DELETE = auth(async (req, { params })=> {
     // Verify if the user is authenticated
-    if (!session) {
+    if (!req?.auth?.user) {
         return NextResponse.json({error: "Unauthorized"}, {status: 401});
     }
+
+    // Find the authenticated user by its mail
+    const userAuthenticated = await prisma.user.findUnique({
+        where: {email: req.auth.user.email!},
+        select: {id: true}
+    });
+
+    // Extract the task ID from the request parameters
+    const { id } = await params;
 
     // Check if the ID is provided
     if (!id) {
@@ -91,10 +98,10 @@ export async function DELETE(req: NextApiRequest, res: NextApiResponse, {params:
         where: {id}
     });
 
-    if (!existingTask || existingTask.createdById !== session?.user?.id) {
+    if (!existingTask || existingTask.createdById !== userAuthenticated?.id) {
         return NextResponse.json({error: ERROR_MESSAGES.TASK_FORBIDDEN}, {status: 403});
     }
 
     await prisma.task.delete({where: {id}});
     return NextResponse.json({success: true}, {status: 200});
-}
+})
