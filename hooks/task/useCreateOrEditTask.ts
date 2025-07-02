@@ -1,7 +1,7 @@
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {TaskSchema} from "@/lib/zod/task-schema";
 import {toast} from "sonner";
-import {Task} from "@/lib/generated/prisma";
+import {Task, User} from "@/lib/generated/prisma";
 import {useGetAllUsers} from "@/hooks/useGetAllUsers";
 import {useRouter} from "next/navigation";
 
@@ -14,22 +14,54 @@ export type CreateTaskInput = {
     tags: string[];
 };
 
-export function useCreateTask() {
+type CreateOrEditTaskParams =  Task & { tags?: string[], createdBy?: User, assignedTo?: User | null }
+
+export function useCreateOrEditTask( taskEdit?: CreateOrEditTaskParams, isOpen?: boolean) {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [tags, setTags] = useState<string[]>([]);
+    const [tags, setTags] = useState<string[]>(taskEdit?.tags || []);
     const [tag, setTag] = useState<string>("");
-    const [assignedToId, setAssignedToId] = useState<string | null>(null);
-    const [status, setStatus] = useState<"TODO" | "IN_PROGRESS" | "DONE">("TODO");
+    const [assignedToId, setAssignedToId] = useState<string | null>(taskEdit?.assignedTo?.id || null);
+    const [status, setStatus] = useState<"TODO" | "IN_PROGRESS" | "DONE">(taskEdit?.status || "TODO");
     const { users } = useGetAllUsers()
+    const [openModal, setOpenModal] = useState<boolean>(!!isOpen)
 
     const [formData, setFormData] = useState<Omit<CreateTaskInput, "assignedToId" | "tags" | "status">>({
-        title: "",
-        description: "",
-        dueDate: ""
+        title: taskEdit?.title || "",
+        description: taskEdit?.description || "",
+        dueDate: String(taskEdit?.dueDate) || ""
     });
 
     const router = useRouter();
+
+    // Update setOpenModal when isOpen changes
+    useEffect(() => {
+        setOpenModal(!!isOpen);
+    }, [isOpen, taskEdit]);
+
+    // Reset form data when taskEdit changes
+    useEffect(() => {
+        debugger;
+        // Set form data when taskEdit changes
+        if (taskEdit) {
+            setTags(taskEdit.tags || []);
+            setTag("");
+            setAssignedToId(taskEdit.assignedTo?.id || null);
+            setStatus(taskEdit.status);
+            setFormData({
+                title: taskEdit.title,
+                description: taskEdit.description,
+                dueDate: new Date(taskEdit.dueDate).toISOString().split("T")[0],
+            });
+        } else {
+            // Reset when no taskEdit (creating)
+            setTags([]);
+            setTag("");
+            setAssignedToId(null);
+            setStatus("TODO");
+            setFormData({ title: "", description: "", dueDate: "" });
+        }
+    }, [taskEdit]);
 
 
     const addTags = () => {
@@ -52,6 +84,7 @@ export function useCreateTask() {
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
+        debugger;
         e.preventDefault();
 
         const taskData: CreateTaskInput = {
@@ -79,18 +112,26 @@ export function useCreateTask() {
         formDataPayload.append("tags", JSON.stringify(tags));
 
         try {
-            const response = await fetch("/api/tasks", {
-                method: "POST",
+            // Change the URL and method based on whether we're creating a new task or editing an existing one
+            const URL = taskEdit?.id ? `/api/tasks/${taskEdit?.id}` : "/api/tasks";
+
+            // Change the method based on whether we're creating a new task or editing an existing one
+            const method = taskEdit?.id ? "PUT" : "POST";
+
+            const response = await fetch(URL, {
+                method: method,
                 body: formDataPayload,
             })
 
             if (!response.ok) {
                 const errorData = await response.json();
-                setError(errorData.error || "Failed to create task");
+                setError(errorData.error || (taskEdit?.id ?
+                    "Failed to update task. Please try again later." :
+                        "Failed to create task. Please try again later."));
                 return;
             }
 
-            // Clear form data on successful task creation
+            // Clear form data on successful
             setFormData({
                 title: "",
                 description: "",
@@ -104,11 +145,16 @@ export function useCreateTask() {
 
             const task: Task = await response.json();
 
+            // Close the modal
+            setOpenModal(false);
+
             // Refetch the tasks list
             router.refresh();
 
             // Show success message or perform any additional actions
-            toast.success(`Task:${task.title} created successfully!`, {
+            taskEdit?.id ? toast.warning(`Task:${task.title} updated successfully!`, {
+                duration: 5000,
+            }) : toast.success(`Task:${task.title} created successfully!`, {
                 duration: 5000,
             });
 
@@ -129,6 +175,7 @@ export function useCreateTask() {
         assignedToId, setAssignedToId, // assigned user management
         status, setStatus, // status management
         formData, handleChange, handleSubmit, // form data and handlers
-        users, // list of users for assignment
+        users, // list of users for assignment,
+        openModal, setOpenModal
     }
 }
