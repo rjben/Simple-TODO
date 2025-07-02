@@ -41,7 +41,6 @@ export const PUT = auth(async (req: NextAuthRequest, { params }: RouteParams) =>
             status,
             assignedToId,
             tags,
-            createdById
         } = parsed;
 
         // Update the task in the database
