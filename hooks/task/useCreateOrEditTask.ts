@@ -38,7 +38,8 @@ export function useCreateOrEditTask(
         setAssignedToId,
         setError,
         setIsLoading,
-        setOpenModal
+        setOpenModal,
+        status
     });
 
     return {

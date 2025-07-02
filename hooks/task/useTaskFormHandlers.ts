@@ -13,6 +13,7 @@ export function useTaskFormHandlers({
                                         setTags,
                                         setTag,
                                         setError,
+                                        status,
                                         setIsLoading,
                                         setOpenModal
                                     }: UseTaskFormHandlersProps) {
@@ -49,7 +50,7 @@ export function useTaskFormHandlers({
             dueDate: new Date(formData.dueDate).toISOString(),
             tags,
             assignedToId: assignedToId || undefined,
-            status: "TODO"
+            status
         };
 
         try {
