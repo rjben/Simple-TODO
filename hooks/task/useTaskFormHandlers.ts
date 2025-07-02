@@ -15,7 +15,8 @@ export function useTaskFormHandlers({
                                         setError,
                                         status,
                                         setIsLoading,
-                                        setOpenModal
+                                        onSuccess,
+                                        onError
                                     }: UseTaskFormHandlersProps) {
     const router = useRouter();
 
@@ -79,14 +80,15 @@ export function useTaskFormHandlers({
             }
 
             const task = await response.json();
-            setOpenModal(false);
             router.refresh();
 
             toast.success(`Task ${task.title} ${taskEdit ? "updated" : "created"} successfully!`, { duration: 5000 });
-
+            if(onSuccess) onSuccess();
         } catch (error) {
             console.error(error);
             setError("Failed to create task. Please try again later.");
+
+            if (onError) onError("An unexpected error occurred.");
         } finally {
             setIsLoading(false);
         }

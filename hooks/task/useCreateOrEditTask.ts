@@ -5,7 +5,8 @@ import { Task, User } from "@/lib/generated/prisma";
 
 export function useCreateOrEditTask(
     taskEdit?: Task & { tags?: string[], createdBy?: User, assignedTo?: User | null },
-    isOpen?: boolean
+    isOpen?: boolean,
+    onSuccess?: () => void,
 ) {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -16,8 +17,7 @@ export function useCreateOrEditTask(
         status, setStatus,
         assignedToId, setAssignedToId,
         formData, setFormData,
-        openModal, setOpenModal,
-        users
+        users,
     } = useTaskFormState(taskEdit, isOpen);
 
     // Handle all form-related logic
@@ -38,8 +38,8 @@ export function useCreateOrEditTask(
         setAssignedToId,
         setError,
         setIsLoading,
-        setOpenModal,
-        status
+        status,
+        onSuccess
     });
 
     return {
@@ -51,6 +51,5 @@ export function useCreateOrEditTask(
         status, setStatus, // status management
         formData, handleChange, handleSubmit, // form data and handlers
         users, // list of users for assignment
-        openModal, setOpenModal // modal control
     };
 }

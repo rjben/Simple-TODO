@@ -5,7 +5,6 @@ import {CreateTaskInput} from "@/hooks/task/useCreateOrEditTask.types";
 
 export function useTaskFormState(
     taskEdit?: Task & { tags?: string[], assignedTo?: User | null },
-    isOpen?: boolean
 ) {
     // Manage tag input and list
     const [tags, setTags] = useState<string[]>(taskEdit?.tags || []);
@@ -14,7 +13,6 @@ export function useTaskFormState(
     // Manage status and assignment
     const [status, setStatus] = useState<"TODO" | "IN_PROGRESS" | "DONE">(taskEdit?.status || "TODO");
     const [assignedToId, setAssignedToId] = useState<string | null>(taskEdit?.assignedTo?.id || null);
-    const [openModal, setOpenModal] = useState<boolean>(!!isOpen);
 
     // Initialize form fields
     const [formData, setFormData] = useState<Omit<CreateTaskInput, "assignedToId" | "tags" | "status">>({
@@ -25,11 +23,6 @@ export function useTaskFormState(
 
     // Fetch all users for assignment dropdown
     const { users } = useGetAllUsers();
-
-    // Sync modal open state with prop
-    useEffect(() => {
-        setOpenModal(!!isOpen);
-    }, [isOpen, taskEdit]);
 
     // Reset form data when editing a task
     useEffect(() => {
@@ -58,7 +51,6 @@ export function useTaskFormState(
         status, setStatus,
         assignedToId, setAssignedToId,
         formData, setFormData,
-        openModal, setOpenModal,
         users
     };
 }
