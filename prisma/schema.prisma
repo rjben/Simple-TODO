@@ -11,12 +11,18 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum Status {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
 model Task {
   id           String   @id @default(cuid())
   title        String
   description  String
   dueDate      DateTime
-  status       String
+  status       Status   @default(TODO)
   createdBy    User     @relation("CreatedTasks", fields: [createdById], references: [id])
   createdById  String
   assignedTo   User?    @relation("AssignedTasks", fields: [assignedToId], references: [id])
@@ -26,7 +32,7 @@ model Task {
 
 model Tag {
   id    String @id @default(cuid())
-  name  String
+  name  String @unique
   tasks Task[] @relation("TaskTags")
 }
 

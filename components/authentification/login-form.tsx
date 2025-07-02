@@ -8,7 +8,7 @@ import {
 import {Input} from "@/components/ui/input"
 import {Label} from "@/components/ui/label"
 import Link from "next/link";
-import {useLoginForm} from "@/hooks/useLoginForm";
+import {useLoginForm} from "@/hooks/auth/useLoginForm";
 import {CheckCircle, TriangleAlert} from "lucide-react";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {useSearchParams} from "next/navigation";
