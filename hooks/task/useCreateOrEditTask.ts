@@ -18,7 +18,7 @@ export function useCreateOrEditTask(
         assignedToId, setAssignedToId,
         formData, setFormData,
         users,
-    } = useTaskFormState(taskEdit, isOpen);
+    } = useTaskFormState(taskEdit);
 
     // Handle all form-related logic
     const {
