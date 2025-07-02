@@ -1,5 +1,3 @@
-"use client";
-
 import {Card} from "@/components/ui/card";
 import {Button} from "@/components/ui/button";
 import {Calendar, Edit, TrashIcon, User2} from "lucide-react";
@@ -13,40 +11,43 @@ import {useSession} from "next-auth/react";
 
 type TaskProps = {
     task: Task & { tags?: string[], createdBy?: User, assignedTo?: User | null };
+    onEdit: (task: Task & { tags?: string[], createdBy?: User, assignedTo?: User | null }) => void;
 }
+
 export default function TaskItem({
-                                     task: {
-                                         title,
-                                         status,
-                                         dueDate,
-                                         createdBy,
-                                         assignedTo,
-                                         description,
-                                         id,
-                                         tags
-                                     }
+                                     task,
+                                     onEdit,
                                  }: TaskProps) {
+
+    // Destructure task properties
+    const { id, title, description, dueDate, status, tags, assignedTo, createdBy } = task;
+
     // Get the current session
     const session = useSession();
 
     // Is the creator
     const isCreator = session?.data?.user?.email === createdBy?.email;
 
+    // Is it done?
+    const isDone = status === "DONE";
+    const isTodo = status === "TODO";
+    const isInProgress = status === "IN_PROGRESS";
+
     // Is the task overdue?
-    const isTaskOverdue = isOverdue(dueDate) && status !== "DONE";
+    const isTaskOverdue = isOverdue(dueDate) && !isDone;
 
     // Determine the color based on the task status
     const taskStatusColor = isTaskOverdue ? "border-red-500 bg-red-100" :
-        (status === "TODO" ? "border-l-gray-500  bg-gray-100" :
-            status === "IN_PROGRESS" ? "border-l-blue-500  bg-blue-100" :
-                status === "DONE" ? "border-l-green-500  bg-green-100" : "")
+        (isTodo ? "border-l-gray-500  bg-gray-100" :
+            isInProgress ? "border-l-blue-500  bg-blue-100" :
+                isDone ? "border-l-green-500  bg-green-100" : "")
 
 
     // Badge color based on the task status
     const badgeStatusColor = isTaskOverdue ? "border-red-500  bg-red-200 text-red-500" :
-        (status === "TODO" ? "border-gray-500  bg-gray-200 text-gray-500" :
-            status === "IN_PROGRESS" ? "border-blue-500  bg-blue-200 text-blue-500" :
-                status === "DONE" ? "border-green-500  bg-green-200 text-green-500" : "")
+        (isTodo ? "border-gray-500  bg-gray-200 text-gray-500" :
+            isInProgress ? "border-blue-500  bg-blue-200 text-blue-500" :
+                isDone ? "border-green-500  bg-green-200 text-green-500" : "")
 
     // Use Next.js router for navigation
     const router = useRouter();
@@ -59,8 +60,7 @@ export default function TaskItem({
                     method: "DELETE",
                 });
                 if (!response.ok) {
-                    toast.error("Failed to delete task");
-                    return;
+                    throw new Error("Failed to delete task");
                 }
 
                 // Update the UI
@@ -82,14 +82,14 @@ export default function TaskItem({
                             border-l-8 ${taskStatusColor}`}>
             <div className={"flex flex-row"}>
                 <div className={"flex-auto"}>
-                    <h4 className="scroll-m-20 text-2xl font-semibold tracking-tight">
+                    <h4 className={`scroll-m-20 text-2xl font-semibold tracking-tight ${isDone ? "line-through" : ""}`}>
                         {title}
                     </h4>
                 </div>
                 { isCreator && (<div className={"justify-end flex gap-2"}>
                     <Tooltip>
                         <TooltipTrigger>
-                            <Button variant={"outline"} size={"icon"}><Edit/></Button>
+                            <Button variant={"outline"} size={"icon"} onClick={() => onEdit(task)}><Edit/></Button>
                         </TooltipTrigger>
                         <TooltipContent>
                             <p>Edit this task</p>
@@ -105,7 +105,7 @@ export default function TaskItem({
                     </Tooltip>
                 </div>)}
             </div>
-            <p className="leading-7 text-gray-600 dark:text-gray-400 text-justify">
+            <p className={`leading-7 text-gray-600 dark:text-gray-400 text-justify ${isDone ? "line-through" : ""}`}>
                 {description}
             </p>
             <div className={"flex gap-2 flex-wrap"}>
