@@ -8,16 +8,13 @@ import {Plus} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {useState} from "react";
 import {Task} from "@/lib/generated/prisma";
+import {TaskStatsDisplay} from "@/components/tasks/task-stats-display";
 
 export default function TaskDashboard({ taskWithArrayTags: tasks, stats }: GetCreatedAssignedTaskParams) {
 
-    // Modal type
+    // State to manage the modal type and task
     const [modalType, setModalType] = useState<"create" | "edit">("create");
-
-    // Modal task
     const [modalTask, setModalTask] = useState<Task | null>(null);
-
-    // Modal state
     const [isOpen, setIsOpen] = useState(false);
 
     // Handle on click add task
@@ -44,12 +41,7 @@ export default function TaskDashboard({ taskWithArrayTags: tasks, stats }: GetCr
                             Click on ‘Add Task’ to create a new task on the right.<br/>
                         </CardDescription>
                         <Separator className={"w-2/4 my-3"}/>
-                        <p className={"scroll-m-20 text-sm hidden tracking-tight font-medium md:text-lg text-justify md:block"}>
-                            <span className={"text-red-600 font-mono"}>OVERDUE: {stats?.overdueCount} </span> |
-                            <span className={"text-gray-600 font-mono"}> TODO: {stats?.todoCount} </span> |
-                            <span className={"text-blue-600 font-mono"}> IN PROGRESS: {stats?.inProgressCount} </span> |
-                            <span className={"text-green-600 font-mono"}> DONE: {stats?.doneCount} </span>
-                        </p>
+                        <TaskStatsDisplay stats={stats}/>
                     </div>
                     <div className={"mt-4 justify-end text-right"}>
                         <Button onClick={handleAddTask}><Plus/> Add Task </Button>

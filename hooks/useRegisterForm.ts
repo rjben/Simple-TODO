@@ -76,7 +76,6 @@ export const useRegisterForm = () => {
             }
 
         } catch (error) {
-            debugger;
             if (error instanceof z.ZodError) {
                 // Handle validation errors
                 setError(error.errors.map(err => err.message).join(', '));
