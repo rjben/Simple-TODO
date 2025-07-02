@@ -14,7 +14,7 @@ datasource db {
 enum Status {
   TODO
   IN_PROGRESS
-  COMPLETED
+  DONE
 }
 
 model Task {
