@@ -12,6 +12,7 @@ export type UseTaskFormHandlersProps = {
     tags: string[];
     setTags: (tags: string[]) => void;
     setTag: (tag: string) => void;
+    status: "TODO" | "IN_PROGRESS" | "DONE";
     setStatus: (status: "TODO" | "IN_PROGRESS" | "DONE") => void;
     setAssignedToId: (id: string | null) => void;
     setError: (error: string | null) => void;
