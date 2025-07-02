@@ -15,29 +15,39 @@ import {Input} from "@/components/ui/input";
 import {Textarea} from "@/components/ui/textarea";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
 import {Badge} from "@/components/ui/badge";
-import {useCreateTask} from "@/hooks/task/useCreateTask";
+import {useCreateOrEditTask} from "@/hooks/task/useCreateOrEditTask";
 import {Avatar, AvatarFallback} from "@/components/ui/avatar";
 import {takeFirstLetters} from "@/lib/utils";
+import {Task} from "@/lib/generated/prisma";
+import {useEffect} from "react";
 
-export default function TaskModal() {
+type TaskModalProps = {
+    task?: Task,
+    modalType: "create" | "edit",
+    isOpen: boolean
+}
+
+export default function TaskModal({
+                                      isOpen,
+                                      task,
+                                      modalType
+                                  }: TaskModalProps) {
 
     const {
+        openModal, setOpenModal,
         status, setStatus,
         assignedToId, setAssignedToId,
         formData, handleChange, handleSubmit,
         tag, setTag, removeTag, addTags, tags,
         users
-    } = useCreateTask();
-
+    } = useCreateOrEditTask(task, isOpen);
 
     return (
-        <Dialog>
-            <DialogTrigger asChild>
-                <Button><Plus/> Add Task</Button>
-            </DialogTrigger>
+        <Dialog open={openModal} onOpenChange={setOpenModal}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle className={"text-2xl"}>Create New Task</DialogTitle>
+                    <DialogTitle
+                        className={"text-2xl"}>{modalType === "create" ? "Create Task" : "Edit Task"}</DialogTitle>
                     <form onSubmit={handleSubmit}>
                         <DialogDescription className={"flex flex-col gap-6 pt-4"}>
                             <div className="grid w-full gap-3">
@@ -100,9 +110,10 @@ export default function TaskModal() {
                                     </SelectTrigger>
                                     <SelectContent defaultValue={undefined}>
                                         {
-                                            users.map(({ id, name, email }) => (
+                                            users.map(({id, name, email}) => (
                                                 <SelectItem key={id} value={id}>
-                                                    <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                                                    <div
+                                                        className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                                                         <Avatar className="h-8 w-8 rounded-lg">
                                                             <AvatarFallback
                                                                 className="rounded-lg">{takeFirstLetters(name)}</AvatarFallback>
@@ -138,12 +149,13 @@ export default function TaskModal() {
                                         placeholder="Add a tag..."
                                         value={tag}
                                         onChange={(e) => setTag(e.target.value)}
-                                        />
+                                    />
                                     <Button type={"button"} variant={"outline"} onClick={addTags}><Plus/></Button>
                                 </div>
                             </div>
                             <div className="flex w-full gap-3">
-                                <Button className={"w-full"} type={"submit"}>Create a Task</Button>
+                                <Button className={"w-full"}
+                                        type={"submit"}>{modalType === "create" ? "Create Task" : "Update Task"}</Button>
                             </div>
                         </DialogDescription>
                     </form>
