@@ -88,10 +88,10 @@ export default function TaskItem({
                 </div>
                 { isCreator && (<div className={"justify-end flex gap-2"}>
                     <Tooltip>
-                        <TooltipTrigger>
+                        <TooltipTrigger asChild>
                             <Button variant={"outline"} size={"icon"} onClick={() => onEdit(task)}><Edit/></Button>
                         </TooltipTrigger>
-                        <TooltipContent>
+                        <TooltipContent asChild>
                             <p>Edit this task</p>
                         </TooltipContent>
                     </Tooltip>
