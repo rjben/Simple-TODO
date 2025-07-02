@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Task, User } from "@/lib/generated/prisma";
-import { useGetAllUsers } from "@/hooks/useGetAllUsers";
+import { useGetAllUsers } from "@/hooks/auth/useGetAllUsers";
 import {CreateTaskInput} from "@/hooks/task/useCreateOrEditTask.types";
 
 export function useTaskFormState(

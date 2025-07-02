@@ -7,7 +7,6 @@ import {takeFirstLetters} from "@/lib/utils";
 import {Badge} from "@/components/ui/badge";
 import {Plus, X} from "lucide-react";
 import {Button} from "@/components/ui/button";
-import {useState} from "react";
 
 export function TaskTitleInput({ label, id, value, onChange, type = "text" }: {
     label: string;
