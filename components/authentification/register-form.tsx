@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/card"
 import {Input} from "@/components/ui/input"
 import {Label} from "@/components/ui/label"
-import {useRegisterForm} from "@/hooks/useRegisterForm";
+import {useRegisterForm} from "@/hooks/auth/useRegisterForm";
 import {Alert, AlertDescription } from "@/components/ui/alert";
 import {ERROR_MESSAGES} from "@/lib/const/error";
 
