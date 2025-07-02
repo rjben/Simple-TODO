@@ -11,6 +11,7 @@ A modern, full-stack task management application built with Next.js, React, Pris
 - [API Endpoints](#api-endpoints)
 - [Environment Variables](#environment-variables)
 - [Development](#development)
+- [Project Structure](#project-structure)
 - [Screenshots](#screenshots)
 
 ## Features
@@ -243,6 +244,39 @@ SMTP_PASSWORD="your_app_password"
   ```bash
   pnpm prisma:generate
   ```
+
+## Project Structure
+```bash
+rjben-react-1/
+├── app/                    # App Router directory (Next.js 13+)
+│   ├── (main)/             # Route group for authenticated routes
+│   ├── api/                # API route handlers
+│   │   ├── auth/           # Authentication API endpoints
+│   │   └── tasks/          # Tasks API endpoints
+│   ├── authentification/   # Authentication pages
+│   │   ├── login/          # Login page
+│   │   ├── register/       # Registration page
+│   │   └── forgot-password/ # Password recovery
+│   ├── globals.css         # Global styles
+│   └── layout.tsx          # Root layout component
+│
+├── components/             # Reusable React components
+│   ├── authentification/               # Authentication components
+│   ├── tasks/              # Task-related components
+│   └── ui/                 # UI components (buttons, inputs, etc.)
+│
+├── hooks/                  # Custom React hooks
+│
+├── lib/                    # Library code and utilities
+│
+├── prisma/                 # Database schema and migrations
+│   ├── migrations/         # Database migration files
+│   └── schema.prisma       # Prisma schema definition
+│
+├── public/                 # Static files
+│   └── ...                 # Images, fonts, etc.
+....
+```
 
 ## Screenshots
 #### Login Page
