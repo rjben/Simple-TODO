@@ -10,7 +10,9 @@ export default auth((req) => {
     if (!isLoggedIn
         && req.nextUrl.pathname !== '/authentification/login'
         && req.nextUrl.pathname !== '/authentification/register'
-        && req.nextUrl.pathname !== '/authentification/forgot-password'
+        && req.nextUrl.pathname !== '/authentification/login/forgot-password'
+        && req.nextUrl.pathname !== '/authentification/login/forgot-password/new-password'
+        && req.nextUrl.pathname !== '/authentification/login/forgot-password/new-password?token'
     ) {
         return NextResponse.redirect(new URL('/authentification/login', req.url));
     }
