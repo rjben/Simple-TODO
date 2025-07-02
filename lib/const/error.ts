@@ -17,4 +17,11 @@ export const ERROR_MESSAGES = {
     USER_NOT_FOUND: "User with this email does not exist.",
     FAILED_PASSWORD_RESET: "Failed to reset password. Please try again.",
     INVALID_TOKEN: "Invalid token",
+    TITLE_REQUIRED: "Title is required",
+    TITLE_MAX_LENGTH: "Title must be less than 100 characters",
+    DUE_DATE_REQUIRED: "Due date is required and must be a valid date",
+    DESCRIPTION_REQUIRED: "Description is required",
+    YOU_MUST_ASSIGN_TASK: "You must assign a task to a user",
+    TASK_FORBIDDEN: "Forbidden: You can only update tasks you created.",
+    CREATED_BY_REQUIRED: "Created by ID is required",
 };

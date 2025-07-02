@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/card"
 import {Input} from "@/components/ui/input"
 import {Label} from "@/components/ui/label"
-import {useNewPasswordForm} from "@/hooks/useNewPasswordForm";
+import {useNewPasswordForm} from "@/hooks/auth/useNewPasswordForm";
 import {Alert} from "@/components/ui/alert";
 
 export type NewPasswordFormProps = {
