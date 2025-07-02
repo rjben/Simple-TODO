@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import {
     Dialog,
     DialogContent,
@@ -24,24 +23,21 @@ type TaskModalProps = {
     task?: Task;
     modalType: "create" | "edit";
     isOpen: boolean;
+    onOpenChange?: (isOpen: boolean) => void;
+    onSuccess?: () => void;
 };
 
-export default function TaskModal({ isOpen, task, modalType }: TaskModalProps) {
+export default function TaskModal({ isOpen, task, modalType, onOpenChange, onSuccess }: TaskModalProps) {
     const {
-        openModal, setOpenModal,
         status, setStatus,
         assignedToId, setAssignedToId,
         formData, handleChange, handleSubmit,
         tag, setTag, removeTag, addTags, tags,
         users
-    } = useCreateOrEditTask(task, isOpen);
-
-    useEffect(() => {
-        setOpenModal(isOpen);
-    }, [isOpen]);
+    } = useCreateOrEditTask(task, isOpen, onSuccess);
 
     return (
-        <Dialog open={openModal} onOpenChange={setOpenModal}>
+        <Dialog open={isOpen} onOpenChange={onOpenChange}>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle className="text-2xl">

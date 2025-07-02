@@ -17,5 +17,6 @@ export type UseTaskFormHandlersProps = {
     setAssignedToId: (id: string | null) => void;
     setError: (error: string | null) => void;
     setIsLoading: (b: boolean) => void;
-    setOpenModal: (b: boolean) => void;
+    onSuccess?: () => void;
+    onError?: (error: string) => void;
 };

@@ -14,13 +14,13 @@ export default function TaskDashboard({ taskWithArrayTags: tasks, stats }: GetCr
 
     // State to manage the modal type and task
     const [modalType, setModalType] = useState<"create" | "edit">("create");
-    const [modalTask, setModalTask] = useState<Task | null>(null);
+    const [modalTask, setModalTask] = useState<Task | undefined>(undefined);
     const [isOpen, setIsOpen] = useState(false);
 
     // Handle on click add task
     const handleAddTask = () => {
         setIsOpen(true);
-        setModalTask(null);
+        setModalTask(undefined);
         setModalType("create");
     }
 
@@ -29,6 +29,13 @@ export default function TaskDashboard({ taskWithArrayTags: tasks, stats }: GetCr
         setIsOpen(true);
         setModalTask(task);
         setModalType("edit");
+    }
+
+    // On success callback for task creation or edit
+    const onSuccess = () => {
+        setIsOpen(false);
+        setModalTask(undefined);
+        setModalType("create");
     }
 
     return (
@@ -53,7 +60,9 @@ export default function TaskDashboard({ taskWithArrayTags: tasks, stats }: GetCr
             </Card>
             <TaskModal isOpen={isOpen}
                        modalType={modalType}
-                       task={modalTask || undefined}
+                       task={modalTask}
+                       onOpenChange={setIsOpen}
+                       onSuccess={onSuccess}
             />
         </>
     )
