@@ -1,36 +1,264 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Task Management Application
+
+A modern, full-stack task management application built with Next.js, React, Prisma, and NextAuth.js.
+
+## Table of Contents
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Getting Started](#getting-started)
+- [Entity Relationship Model (ERM)](#entity-relationship-model-erm)
+- [Use Case Diagram](#use-case-diagram)
+- [API Endpoints](#api-endpoints)
+- [Environment Variables](#environment-variables)
+- [Development](#development)
+- [Screenshots](#screenshots)
+
+## Features
+
+- User authentication and authorization with registration and password recovery
+
+- Create, read, update, and delete tasks
+
+- Assign tasks to team members
+
+- Task status tracking (Todo, In Progress, Done)
+
+- Tagging system for better organization
+
+- Responsive design
+
+  
+
+## Tech Stack
+
+- **Frontend**: 
+  - Next.js 14
+  - React 18
+  - TypeScript
+  - Tailwind CSS
+  - Shadcn UI Components
+
+- **Backend**:
+  - Next.js API Routes
+  - Prisma ORM
+  - SQLite (can be configured for other databases)
+  - Auth.js for authentication
+  - bcrypt for password hashing
+
+- **Development Tools**:
+  - ESLint
+  - TypeScript
+  - PNPM
+  
+  
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Node.js 18+
+- PNPM 8+
+- SQLite (or your preferred database)
+
+### Installation
+
+1. Clone the repository:
+   ```bash
+   git clone "this-repository"
+   cd task-management-app
+   git checkout main
+   ```
+   
+2. Install dependencies:
+   ```bash
+   pnpm install
+   ```
+
+3. Set up environment variables:
+   ```bash
+   cp .env.local.example .env.local
+   # Update the environment variables in .env.local
+   ```
+
+4. Set up the database:
+   ```bash
+   pnpm prisma:migrate # Initialize the database 
+   pnpm prisma:generate # Generate Prisma client 
+   ```
+   
+5. Run the development server:
+   ```bash
+   pnpm dev
+   ```
+6. Generate auth secret:
+   ```bash
+   pnpm exec auth secret # It will create a secret in .env.local 
+   ```
+7. Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## Entity Relationship Model (ERM)
+
+```mermaid
+erDiagram
+    USER ||--o{ TASK : "creates (CreatedTasks)"
+    USER ||--o{ TASK : "assigned to (AssignedTasks)"
+    USER ||--o{ SESSION : "has"
+    TASK }o--o{ TAG : "TaskTags"
+    VERIFICATION_TOKEN }o--o{ USER : "UserVerificationToken"
+    
+    USER {
+        string id PK "cuid()"
+        string name
+        string username UK
+        string email UK
+        string passwordHash
+        datetime emailVerified "email_verified"
+        string image "nullable"
+    }
+    
+    TASK {
+        string id PK "cuid()"
+        string title
+        string description
+        datetime dueDate
+        enum status "TODO|IN_PROGRESS|DONE, default: TODO"
+        string createdById FK
+        string assignedToId FK "nullable"
+    }
+    
+    TAG {
+        string id PK "cuid()"
+        string name UK
+    }
+    
+    SESSION {
+        string id PK "cuid()"
+        string sessionToken UK "session_token"
+        string userId FK "user_id"
+        datetime expires
+    }
+    
+    VERIFICATION_TOKEN {
+        string identifier
+        string token
+        datetime expires
+        string identifier_token_composite UK
+    }
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Use Case Diagram
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```mermaid
+flowchart TD
+    %% Actors
+    Guest([Guest])
+    User([User])
+    
+    %% Authentication
+    Register((Register))
+    Login((Login))
+    RecoverPassword((Recover Password))
+    
+    %% Task Operations
+    ViewTasks((View Tasks))
+    CreateTask((Create Task))
+    EditTask((Edit Task))
+    DeleteTask((Delete Task))
+    
+    %% Task Features
+    AddTags((Add Tags))
+    FilterSort((Filter & Sort Tasks))
+    AssignTask((Assign Task))
+    
+    %% Relationships
+    Guest --> Register
+    Guest --> Login
+    Guest --> RecoverPassword
+    
+    User --> ViewTasks
+    User --> CreateTask
+    User --> EditTask
+    User --> DeleteTask
+    User --> AddTags
+    User --> FilterSort
+    User --> AssignTask
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## API Endpoints
 
-## Learn More
+### Authentication
+- `POST /api/auth/register` - User registration
+- `GET /api/auth/forgot-password` - Send recovery mail
+- `POST /api/auth/forgot-password/new-password` - Set new password
+- `POST /api/auth/verify` - Verify token
 
-To learn more about Next.js, take a look at the following resources:
+### Tasks
+- `POST /api/tasks` - Create a new task
+- `PUT /api/tasks/:id` - Update a task
+- `DELETE /api/tasks/:id` - Delete a task
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Users
+- `GET /api/users` - Get all users
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Environment Variables
 
-## Deploy on Vercel
+Create a `.env.local` file in the root directory and add the following variables:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```env
+NEXT_BASE_URL="Enter your base url"
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# You can replace this with your own connection string or keep the default value when you want to use SQLite
+DATABASE_URL="file:./dev.db"
+
+# Use your own gmail SMTP credentials, for my case I use Gmail to avoid security issues
+SMTP_EMAIL="your_gmail_email"
+SMTP_PASSWORD="your_app_password"
+
+# The auth secret is generated using `pnpm auth:secret`
+# AUTH_SECRET="your_auth_secret"
+
+# You can add other environment variables here
+```
+> Please refer to this link for more information about how to create a gmail app-password: https://support.google.com/accounts/answer/185833?hl=en
+
+## Development
+
+### Running Locally
+
+1. Start the development server:
+   ```bash
+   pnpm dev
+   ```
+
+2. Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Database Management
+
+- Run migrations:
+  ```bash
+  pnpm prisma:migrate
+  ```
+
+- Generate Prisma client:
+  ```bash
+  pnpm prisma:generate
+  ```
+
+## Screenshots
+#### Login Page
+![img.png](img.png)
+
+#### Register Page
+![img_1.png](img_1.png)
+
+#### Recovery password Page
+![img_3.png](img_3.png)
+
+#### Dashboard 
+![img_4.png](img_4.png)
+
+#### Create or Edit Task
+![img_5.png](img_5.png)
+
+
+
