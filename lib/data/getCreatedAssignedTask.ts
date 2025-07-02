@@ -1,8 +1,10 @@
 import {auth} from "@/lib/auth/auth-signIn";
 import {redirect} from "next/navigation";
 import {prisma} from "@/lib/prisma";
-import {Task} from "@/lib/generated/prisma";
+import {$Enums, Prisma, Task} from "@/lib/generated/prisma";
 import {isOverdue} from "@/lib/utils";
+import TaskWhereInput = Prisma.TaskWhereInput;
+import Status = $Enums.Status;
 
 export type GetCreatedAssignedTaskParams = {
     taskWithArrayTags: Task[];
@@ -14,13 +16,26 @@ export type GetCreatedAssignedTaskParams = {
     }
 }
 
+export type GetCreatedAssignedTaskFilters = {
+    status: string,
+    assignedToId: string | null,
+    orderBy: "dueDate" | "title" | "status",
+    orderDirection: "asc" | "desc",
+    title?: string
+}
+
 /**
- * Fetches tasks created or assigned to the current user.
- * This function retrieves tasks from the database where the current user is either the creator or assignee.
- * It also counts the number of tasks in different statuses (TODO, IN_PROGRESS, DONE) and identifies overdue tasks.
- * @return {Promise<GetCreatedAssignedTaskParams | void>} An object containing tasks and their statistics, or void if the user is not authenticated.
+ * Fetches tasks created or assigned to the current user based on provided filters.
+ *
+ * @param filters - Filters to apply when fetching tasks.
+ * @param filters.status - The status of the tasks to filter by (e.g., "TODO", "IN_PROGRESS", "DONE", or "ALL").
+ * @param filters.assignedToId - The ID of the user to filter tasks assigned to, or null for all users.
+ * @param filters.orderBy - The field to order tasks by (e.g., "dueDate", "title", "status").
+ * @param filters.orderDirection - The direction to order tasks (either "asc" or "desc").
+ * @param filters.title - Optional title filter to search tasks by their title.
+ * @returns An object containing tasks and their statistics, or void if the user is not authenticated.
  */
-export const getCreatedAssignedTask = async () : Promise<GetCreatedAssignedTaskParams | void> => {
+export const getCreatedAssignedTask = async (filters: GetCreatedAssignedTaskFilters) : Promise<GetCreatedAssignedTaskParams | void> => {
     // Get the current user from the session
     const session = await auth();
 
@@ -41,14 +56,57 @@ export const getCreatedAssignedTask = async () : Promise<GetCreatedAssignedTaskP
             redirect("/authentification/login");
         }
 
+        let baseWhere: TaskWhereInput = {
+            OR: [
+                {createdById: userSession.id},
+                {assignedToId: userSession.id}
+            ]
+        }
+
+        // Apply name filter if provided
+        if (filters.title) {
+            baseWhere = {
+                AND: [
+                    baseWhere,
+                    {
+                        title: {
+                            contains: filters.title,
+                        }
+                    }
+                ]
+            }
+        }
+
+        // Apply filters if provided
+        if (filters.status && filters.status !== "ALL") {
+            baseWhere = {
+                AND: [
+                    baseWhere,
+                    {status: filters.status as Status}
+                ]
+            }
+        }
+
+        // If assignedToId is provided, filter by it
+        if (filters.assignedToId) {
+            baseWhere = {
+                AND: [
+                    baseWhere,
+                    {assignedToId: filters.assignedToId}
+                ]
+            }
+        }
+
+        // Order tasks by dueDate, title, status, or createdAt
+        const orderBy: Prisma.TaskOrderByWithRelationInput = {
+            dueDate: filters.orderBy === "dueDate" ? (filters.orderDirection === "asc" ? "asc" : "desc") : undefined,
+            title: filters.orderBy === "title" ? (filters.orderDirection === "asc" ? "asc" : "desc") : undefined,
+            status: filters.orderBy === "status" ? (filters.orderDirection === "asc" ? "asc" : "desc") : undefined,
+        }
+
         // Load tasks from the server
         const tasks = await prisma.task.findMany({
-            where: {
-                OR: [
-                    {createdById: userSession.id},
-                    {assignedToId: userSession.id}
-                ]
-            },
+            where: baseWhere,
             include: {
                 tags: true, // Include tags if needed
                 assignedTo: {
@@ -65,7 +123,8 @@ export const getCreatedAssignedTask = async () : Promise<GetCreatedAssignedTaskP
                         email: true
                     }
                 }
-            }
+            },
+            orderBy: orderBy,
         })
 
         const taskWithArrayTags = tasks.map((task) => ({
