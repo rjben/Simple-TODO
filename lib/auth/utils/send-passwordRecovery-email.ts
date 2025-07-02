@@ -12,7 +12,7 @@ import {sendEmail} from "@/lib/mail";
  */
 export async function sendPasswordRecoveryEmail({ email, name }: User, token: string,) {
 
-    const fullUrl = process.env.NEXT_BASE_URL + "/authentification/login/forgot-password/new-password?token" + token;
+    const fullUrl = process.env.NEXT_BASE_URL + "/authentification/login/forgot-password/new-password?token=" + token;
 
     await sendEmail({
         to: email,
