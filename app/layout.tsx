@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import {Toaster} from "@/components/ui/sonner";
 import {ThemeProvider} from "@/components/ui/theme-provider";
+import {startOverdueTaskCron} from "@/lib/cron/mail-cron";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -43,3 +44,7 @@ export default function RootLayout({
     </html>
   );
 }
+
+// Start the cron job for overdue tasks
+// Don't worry, it will only run once
+startOverdueTaskCron()
