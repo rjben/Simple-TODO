@@ -11,6 +11,7 @@ import {
 import { useCreateOrEditTask } from "@/hooks/task/useCreateOrEditTask";
 import { Task } from "@/lib/generated/prisma";
 import {
+    FileUploadInput,
     TagInputList,
     TaskDescriptionTextArea,
     TaskStatusSelect,
@@ -18,6 +19,7 @@ import {
     UserSelect
 } from "@/components/tasks/tasks-modal-subcomponents";
 import {ButtonWithLoader} from "@/components/ui/ButtonWithLoader";
+import * as React from "react";
 
 type TaskModalProps = {
     task?: Task;
@@ -34,7 +36,8 @@ export default function TaskModal({ isOpen, task, modalType, onOpenChange, onSuc
         assignedToId, setAssignedToId,
         formData, handleChange, handleSubmit,
         tag, setTag, removeTag, addTags, tags,
-        users
+        users,
+        files, setFiles, onFileValidate, onFileReject
     } = useCreateOrEditTask(task, isOpen, onSuccess);
 
     return (
@@ -98,6 +101,13 @@ export default function TaskModal({ isOpen, task, modalType, onOpenChange, onSuc
                                 onAddTag={(tag: string) => { addTags(tag); }}
                                 onRemoveTag={removeTag}
                             />
+
+                            {modalType === "create" && <FileUploadInput
+                                value={files}
+                                onValueChange={setFiles}
+                                onFileValidate={onFileValidate}
+                                onFileReject={onFileReject}
+                            />}
 
                             <ButtonWithLoader type="submit" className="w-full" loading={isLoading}>
                                 {modalType === "create" ? "Create Task" : "Update Task"}

@@ -3,6 +3,8 @@ import {auth} from "@/lib/auth/auth-signIn";
 import {TaskSchema} from "@/lib/zod/task-schema";
 import {prisma} from "@/lib/prisma";
 import {sendAssignedTaskNotification} from "@/lib/tasks/send-assigned-task-notification";
+import path from "path";
+import { writeFile } from "fs/promises";
 
 // Create a new task
 export const POST = auth(async (req) => {
@@ -20,8 +22,10 @@ export const POST = auth(async (req) => {
 
     let parsed;
 
+    // Get the form data from the request
+    const formDataPayload = await req.formData();
+
     try {
-        const formDataPayload = await req.formData();
         
         parsed = await TaskSchema.parseAsync({
             title: formDataPayload.get("title") as string,
@@ -48,6 +52,9 @@ export const POST = auth(async (req) => {
         createdById
     } = parsed;
 
+    // Handle file uploads
+    const { uploadedFiles } = await handleFileUploads(formDataPayload);
+
     try {
         // Create the task in the database
         const task = await prisma.task.create({
@@ -64,7 +71,10 @@ export const POST = auth(async (req) => {
                         create: {name}
                     }))
                 },
-                createdById
+                createdById,
+                attachment: {
+                    create: uploadedFiles,
+                },
             },
             include: {
                 assignedTo: true, // Include the user assigned to the task
@@ -83,3 +93,42 @@ export const POST = auth(async (req) => {
         return NextResponse.json({error: "Failed to create task. Please try again later."}, {status: 500});
     }
 });
+
+
+// Handle file uploads
+async function handleFileUploads(formData: FormData) {
+
+    // Get all files from the form data
+    const files = formData.getAll('attachments') as File[];
+    const uploadedFiles: {
+        name: string;
+        url: string;
+        size: number;
+        type: string;
+    }[] = [];
+
+
+    // Loop through each file and save it to the uploads directory
+    for (const file of files) {
+        const buffer = Buffer.from(await file.arrayBuffer());
+        const filename = `${Date.now()}`;
+        const filePath = path.join(process.cwd(), "public/uploads", filename);
+
+        // Add limits size
+        if (buffer.length > 5 * 1024 * 1024) { // Limit to 5MB
+            throw new Error("File size exceeds the limit of 5MB");
+        }
+
+        // Write the file to the uploads directory
+        await writeFile(filePath, buffer);
+
+        uploadedFiles.push({
+            name: file.name,
+            url: `/uploads/${filename}`,
+            size: file.size,
+            type: file.type
+        });
+    }
+
+    return { uploadedFiles };
+}

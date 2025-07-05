@@ -17,17 +17,29 @@ enum Status {
   DONE
 }
 
+model Attachment {
+  id        String   @id @default(cuid())
+  name      String
+  url       String
+  size      Int
+  type      String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskId    String
+  createdAt DateTime @default(now())
+}
+
 model Task {
-  id           String   @id @default(cuid())
+  id           String       @id @default(cuid())
   title        String
   description  String
   dueDate      DateTime
-  status       Status   @default(TODO)
-  createdBy    User     @relation("CreatedTasks", fields: [createdById], references: [id])
+  status       Status       @default(TODO)
+  createdBy    User         @relation("CreatedTasks", fields: [createdById], references: [id])
   createdById  String
-  assignedTo   User?    @relation("AssignedTasks", fields: [assignedToId], references: [id])
+  assignedTo   User?        @relation("AssignedTasks", fields: [assignedToId], references: [id])
   assignedToId String?
-  tags         Tag[]    @relation("TaskTags")
+  tags         Tag[]        @relation("TaskTags")
+  attachment   Attachment[]
 }
 
 model Tag {
