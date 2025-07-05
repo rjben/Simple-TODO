@@ -8,6 +8,8 @@ import {formatDueDate, isOverdue} from "@/lib/utils";
 import {toast} from "sonner";
 import {useRouter} from "next/navigation";
 import {useSession} from "next-auth/react";
+import {useTheme} from "next-themes";
+import {useEffect, useState} from "react";
 
 type TaskProps = {
     task: Task & { tags?: string[], createdBy?: User, assignedTo?: User | null };
@@ -18,6 +20,7 @@ export default function TaskItem({
                                      task,
                                      onEdit,
                                  }: TaskProps) {
+
 
     // Destructure task properties
     const { id, title, description, dueDate, status, tags, assignedTo, createdBy } = task;
@@ -36,11 +39,29 @@ export default function TaskItem({
     // Is the task overdue?
     const isTaskOverdue = isOverdue(dueDate) && !isDone;
 
+    // Get theme
+    const { resolvedTheme } = useTheme();
+
+    const [mounted, setMounted] = useState(false);
+    // Ensure the component is mounted before rendering to avoid hydration issues
+    useEffect(() => setMounted(true), []);
+
+    const bgAccentColor = resolvedTheme === "dark" ? {
+        taskOverdueColor: `border-red-500 bg-red-950`,
+        todoColor: `border-l-gray-500 bg-gray-950`,
+        inProgressColor: `border-l-blue-500 bg-blue-950`,
+        doneColor: `border-l-green-500 bg-green-950`
+    }: {
+        taskOverdueColor: `border-red-500 bg-red-100`,
+        todoColor: `border-l-gray-500 bg-gray-100`,
+        inProgressColor: `border-l-blue-500 bg-blue-100`,
+        doneColor: `border-l-green-500 bg-green-100`
+    }
     // Determine the color based on the task status
-    const taskStatusColor = isTaskOverdue ? "border-red-500 bg-red-100" :
-        (isTodo ? "border-l-gray-500  bg-gray-100" :
-            isInProgress ? "border-l-blue-500  bg-blue-100" :
-                isDone ? "border-l-green-500  bg-green-100" : "")
+    const taskStatusColor = isTaskOverdue ? bgAccentColor.taskOverdueColor :
+        (isTodo ? bgAccentColor.todoColor :
+            isInProgress ? bgAccentColor.inProgressColor :
+                isDone ? bgAccentColor.doneColor : "")
 
 
     // Badge color based on the task status
@@ -76,6 +97,8 @@ export default function TaskItem({
         }
     };
 
+    // If not mounted, return null to avoid hydration issues
+    if (!mounted) return null;
     return (
         <Card className={`w-full p-4 flex flex-col gap-2
                             hover:shadow-lg transition ease-in-out duration-200
@@ -86,7 +109,7 @@ export default function TaskItem({
                         {title}
                     </h4>
                 </div>
-                { isCreator && (<div className={"justify-end flex gap-2"}>
+                { isCreator && (<div className={"justify-end flex gap-2 bg-green-"}>
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <Button variant={"outline"} size={"icon"} onClick={() => onEdit(task)}><Edit/></Button>
