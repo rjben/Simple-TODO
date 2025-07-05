@@ -18,6 +18,7 @@ import {
     TaskTitleInput,
     UserSelect
 } from "@/components/tasks/tasks-modal-subcomponents";
+import {ButtonWithLoader} from "@/components/ui/ButtonWithLoader";
 
 type TaskModalProps = {
     task?: Task;
@@ -29,6 +30,7 @@ type TaskModalProps = {
 
 export default function TaskModal({ isOpen, task, modalType, onOpenChange, onSuccess }: TaskModalProps) {
     const {
+        isLoading,
         status, setStatus,
         assignedToId, setAssignedToId,
         formData, handleChange, handleSubmit,
@@ -98,9 +100,9 @@ export default function TaskModal({ isOpen, task, modalType, onOpenChange, onSuc
                                 onRemoveTag={removeTag}
                             />
 
-                            <Button type="submit" className="w-full">
+                            <ButtonWithLoader type="submit" className="w-full" loading={isLoading}>
                                 {modalType === "create" ? "Create Task" : "Update Task"}
-                            </Button>
+                            </ButtonWithLoader>
                         </DialogDescription>
                     </form>
                 </DialogHeader>

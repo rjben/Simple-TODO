@@ -10,6 +10,7 @@ import {Label} from "@/components/ui/label"
 import {useRecoveryPasswordForm} from "@/hooks/auth/useRecoveryPasswordForm";
 import {ERROR_MESSAGES} from "@/lib/const/error";
 import {Alert, AlertDescription} from "@/components/ui/alert";
+import {ButtonWithLoader} from "@/components/ui/ButtonWithLoader";
 
 export function ForgotPasswordForm() {
 
@@ -48,9 +49,9 @@ export function ForgotPasswordForm() {
                                     }
                                 </div>
 
-                                <Button type="submit" className="w-full" disabled={isLoading}>
+                                <ButtonWithLoader type="submit" className="w-full" loading={isLoading}>
                                     Confirm
-                                </Button>
+                                </ButtonWithLoader>
                             </div>
                         </div>
                     </form>

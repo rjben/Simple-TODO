@@ -12,6 +12,7 @@ import {useLoginForm} from "@/hooks/auth/useLoginForm";
 import {CheckCircle, TriangleAlert} from "lucide-react";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
 import {useSearchParams} from "next/navigation";
+import {ButtonWithLoader} from "@/components/ui/ButtonWithLoader";
 
 export function LoginForm() {
 
@@ -82,9 +83,9 @@ export function LoginForm() {
                                         className={error ? "border-red-500 focus:ring-red-500" : ""}
                                         required/>
                                 </div>
-                                <Button type="submit" className="w-full" disabled={isLoading}>
+                                <ButtonWithLoader type="submit" className="w-full" loading={isLoading}>
                                     Login
-                                </Button>
+                                </ButtonWithLoader>
                             </div>
                             <div className="text-center text-sm">
                                 Don&apos;t have an account?{" "}
