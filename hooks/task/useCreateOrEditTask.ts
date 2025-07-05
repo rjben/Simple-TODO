@@ -18,6 +18,7 @@ export function useCreateOrEditTask(
         assignedToId, setAssignedToId,
         formData, setFormData,
         users,
+        files, setFiles
     } = useTaskFormState(taskEdit);
 
     // Handle all form-related logic
@@ -25,8 +26,12 @@ export function useCreateOrEditTask(
         handleSubmit,
         handleChange,
         addTags,
-        removeTag
+        removeTag,
+        onFileValidate,
+        onFileReject
     } = useTaskFormHandlers({
+        files,
+        setFiles,
         taskEdit,
         formData,
         setFormData,
@@ -50,6 +55,7 @@ export function useCreateOrEditTask(
         assignedToId, setAssignedToId, // assigned user management
         status, setStatus, // status management
         formData, handleChange, handleSubmit, // form data and handlers
-        users, // list of users for assignment
+        users, // list of users for assignment,
+        files, setFiles, onFileValidate, onFileReject// file management
     };
 }

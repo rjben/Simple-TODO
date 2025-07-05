@@ -5,8 +5,17 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/c
 import {Avatar, AvatarFallback} from "@/components/ui/avatar";
 import {takeFirstLetters} from "@/lib/utils";
 import {Badge} from "@/components/ui/badge";
-import {Plus, X} from "lucide-react";
+import {Plus, Upload, X} from "lucide-react";
 import {Button} from "@/components/ui/button";
+import {
+    FileUpload,
+    FileUploadDropzone,
+    FileUploadItem, FileUploadItemDelete, FileUploadItemMetadata,
+    FileUploadItemPreview,
+    FileUploadList, FileUploadProps,
+    FileUploadTrigger
+} from "@/components/ui/file-upload";
+import * as React from "react";
 
 export function TaskTitleInput({label, id, value, onChange, type = "text"}: {
     label: string;
@@ -159,4 +168,53 @@ export function SelectInputField<T>({label, value, onChange, options}: {
             </Select>
         </div>
     );
+}
+
+
+export function FileUploadInput(props: FileUploadProps) {
+    return (
+        <FileUpload
+            { ...props }
+            accept=".pdf,.txt,.docx,.jpeg,.jpg,.png,.gif,
+                                        application/pdf,
+                                        text/plain,
+                                        application/vnd.openxmlformats-officedocument.wordprocessingml.document,
+                                        image/jpeg,
+                                        image/png,
+                                        image/gif"
+            maxFiles={2}
+            className="w-full max-w-md"
+            multiple
+        >
+            <FileUploadDropzone>
+                <div className="flex flex-col items-center gap-1">
+                    <div className="flex items-center justify-center rounded-full border p-2.5">
+                        <Upload className="size-6 text-muted-foreground" />
+                    </div>
+                    <p className="font-medium text-sm">Drag & drop files here</p>
+                    <p className="text-muted-foreground text-xs">
+                        Or click to browse (max 2 files)
+                    </p>
+                </div>
+                <FileUploadTrigger asChild>
+                    <Button variant="outline" size="sm" className="mt-2 w-fit">
+                        Browse files
+                    </Button>
+                </FileUploadTrigger>
+            </FileUploadDropzone>
+            <FileUploadList>
+                {props.value && props.value.map((file) => (
+                    <FileUploadItem key={file.name} value={file}>
+                        <FileUploadItemPreview />
+                        <FileUploadItemMetadata />
+                        <FileUploadItemDelete asChild>
+                            <Button variant="ghost" size="icon" className="size-7">
+                                <X />
+                            </Button>
+                        </FileUploadItemDelete>
+                    </FileUploadItem>
+                ))}
+            </FileUploadList>
+        </FileUpload>
+    )
 }

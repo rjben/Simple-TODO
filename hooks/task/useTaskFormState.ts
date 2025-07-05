@@ -6,6 +6,9 @@ import {CreateTaskInput} from "@/hooks/task/useCreateOrEditTask.types";
 export function useTaskFormState(
     taskEdit?: Task & { tags?: string[], assignedTo?: User | null },
 ) {
+    // Files
+    const [files, setFiles] = useState<File[]>([]);
+
     // Manage tag input and list
     const [tags, setTags] = useState<string[]>(taskEdit?.tags || []);
     const [tag, setTag] = useState<string>("");
@@ -43,6 +46,7 @@ export function useTaskFormState(
             setAssignedToId(null);
             setStatus("TODO");
             setFormData({ title: "", description: "", dueDate: "" });
+            setFiles([]);
         }
     }, [taskEdit]);
 
@@ -51,6 +55,7 @@ export function useTaskFormState(
         status, setStatus,
         assignedToId, setAssignedToId,
         formData, setFormData,
-        users
+        users,
+        files, setFiles,
     };
 }

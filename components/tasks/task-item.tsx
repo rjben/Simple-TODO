@@ -1,18 +1,19 @@
 import {Card} from "@/components/ui/card";
 import {Button} from "@/components/ui/button";
-import {Calendar, Edit, TrashIcon, User2} from "lucide-react";
+import {Calendar, Edit, Paperclip, TrashIcon, User2} from "lucide-react";
 import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
 import {Badge} from "@/components/ui/badge";
-import {Task, User} from "@/lib/generated/prisma";
+import {Attachment, Task, User} from "@/lib/generated/prisma";
 import {formatDueDate, isOverdue} from "@/lib/utils";
 import {toast} from "sonner";
 import {useRouter} from "next/navigation";
 import {useSession} from "next-auth/react";
 import {useTheme} from "next-themes";
 import {useEffect, useState} from "react";
+import Link from "next/link";
 
 type TaskProps = {
-    task: Task & { tags?: string[], createdBy?: User, assignedTo?: User | null };
+    task: Task & { tags?: string[], createdBy?: User, assignedTo?: User | null, attachment?: Attachment[] };
     onEdit: (task: Task & { tags?: string[], createdBy?: User, assignedTo?: User | null }) => void;
 }
 
@@ -142,6 +143,19 @@ export default function TaskItem({
                         #{tag}
                     </Badge>
                 ))}
+            </div>
+            <div className={"flex gap-4 flex-wrap"}>
+                {
+                    task.attachment && task.attachment.map((attachment) => (
+                        <Link href={attachment.url} key={attachment.id} target={`_blank`}>
+                            <div
+                                className="flex flex-row gap-1 ml-auto text-sm underline-offset-4 hover:underline cursor-pointer text-foreground mt-5"
+                            >
+                                <Paperclip className={"size-4"}/> File: {attachment.name}
+                            </div>
+                        </Link>
+                    ))
+                }
             </div>
             <div className="flex gap-10 mt-4">
                 <div className={"flex gap-1 font-medium " + (isTaskOverdue ? "text-red-500" : "")}>

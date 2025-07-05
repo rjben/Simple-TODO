@@ -122,6 +122,13 @@ export const getCreatedAssignedTask = async (filters: GetCreatedAssignedTaskFilt
                         name: true,
                         email: true
                     }
+                },
+                attachment: {
+                    select: {
+                        id: true,
+                        name: true,
+                        url: true
+                    }
                 }
             },
             orderBy: orderBy,

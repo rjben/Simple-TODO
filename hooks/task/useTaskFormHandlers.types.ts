@@ -19,4 +19,6 @@ export type UseTaskFormHandlersProps = {
     setIsLoading: (b: boolean) => void;
     onSuccess?: () => void;
     onError?: (error: string) => void;
+    files?: File[];
+    setFiles?: (files: File[]) => void;
 };
