@@ -131,8 +131,7 @@ export function useTaskFormHandlers({
             if (file.size > MAX_SIZE) {
                 return `File size must be less than ${MAX_SIZE / (1024 * 1024)}MB`;
             }
-
-            debugger;
+            
 
             return null;
         },

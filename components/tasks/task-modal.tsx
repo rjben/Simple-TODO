@@ -42,7 +42,7 @@ export default function TaskModal({ isOpen, task, modalType, onOpenChange, onSuc
 
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
-            <DialogContent>
+            <DialogContent className={"overflow-auto max-h-[100vh]"}>
                 <DialogHeader>
                     <DialogTitle className="text-2xl">
                         {modalType === "create" ? "Create Task" : "Edit Task"}
