@@ -39,6 +39,8 @@ A modern, full-stack task management application built with Next.js, React, Pris
   - TypeScript
   - Tailwind CSS
   - Shadcn UI Components
+  - Zod – for client-side form validation and schema enforcement
+
 
 - **Backend**:
   - Next.js API Routes
@@ -108,8 +110,8 @@ erDiagram
     USER ||--o{ TASK : "assigned to (AssignedTasks)"
     USER ||--o{ SESSION : "has"
     TASK }o--o{ TAG : "TaskTags"
-    VERIFICATION_TOKEN }o--o{ USER : "UserVerificationToken"
     TASK ||--o{ ATTACHMENT : "has (TaskAttachments)"
+    VERIFICATION_TOKEN }o--|| USER : "UserVerificationToken"
     
     USER {
         string id PK "cuid()"
@@ -267,7 +269,7 @@ DATABASE_URL="file:./dev.db"
 ```bash
 rjben-react-1/
 ├── app/                    # App Router directory (Next.js 13+)
-│   ├── (main)/             # Route group for authenticated routes
+│   ├── (main)/             # Dashboard Page
 │   ├── api/                # API route handlers
 │   │   ├── auth/           # Authentication API endpoints
 │   │   └── tasks/          # Tasks API endpoints
