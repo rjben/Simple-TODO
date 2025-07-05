@@ -1,6 +1,6 @@
 import {Card} from "@/components/ui/card";
 import {Button} from "@/components/ui/button";
-import {Calendar, Edit, Paperclip, TimerResetIcon, TrashIcon, User2} from "lucide-react";
+import {Calendar, Edit, Paperclip, TrashIcon, User2} from "lucide-react";
 import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
 import {Badge} from "@/components/ui/badge";
 import {Attachment, Task, User} from "@/lib/generated/prisma";
