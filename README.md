@@ -45,9 +45,9 @@ A modern, full-stack task management application built with Next.js, React, Pris
   - Prisma ORM
   - SQLite (can be configured for other databases)
   - Auth.js for authentication
-  - bcrypt for password hashing
-  - node-mailer for sending emails
-  - node-cron for scheduling tasks
+  - Bcrypt for password hashing
+  - Node-mailer for sending emails
+  - Node-cron for scheduling tasks
 
 - **Development Tools**:
   - ESLint
@@ -80,8 +80,8 @@ A modern, full-stack task management application built with Next.js, React, Pris
 
 3. Set up environment variables:
    ```bash
-   cp .env.local.example .env.local
-   # Update the environment variables in .env.local
+   cp .env.local.example .env.local && cp .env.example .env
+   # Update the environment variables in .env.local and .env
    ```
 
 4. Set up the database:
@@ -217,13 +217,11 @@ flowchart TD
 
 ## Environment Variables
 
-Create a `.env.local` file in the root directory and add the following variables:
+Create a `.env.local` and `.env` files in the root directory and add the following variables:
 
 ```env
+##.env.local files
 NEXT_BASE_URL="Enter your base url"
-
-# You can replace this with your own connection string or keep the default value when you want to use SQLite
-DATABASE_URL="file:./dev.db"
 
 # Use your own gmail SMTP credentials, for my case I use Gmail to avoid security issues
 SMTP_EMAIL="your_gmail_email"
@@ -233,6 +231,12 @@ SMTP_PASSWORD="your_app_password"
 # AUTH_SECRET="your_auth_secret"
 
 # You can add other environment variables here
+```
+
+```env
+##.env files
+# You can replace this with your own connection string or keep the default value when you want to use SQLite
+DATABASE_URL="file:./dev.db"
 ```
 > Please refer to this link for more information about how to create a gmail app-password: https://support.google.com/accounts/answer/185833?hl=en
 
@@ -303,18 +307,22 @@ rjben-react-1/
 ![img_3.png](img_3.png)
 
 #### Dashboard 
-![img_4.png](img_4.png)
+- Light theme
+![img_6.png](img_6.png)
+- Dark theme
+![img_7.png](img_7.png)
+
 
 #### Create or Edit Task
-![img_5.png](img_5.png)
+![img_8.png](img_8.png)
 
 # BONUS
-- Toggle between dark and light mode
-- Send email with a link to reset the password
-- Send email with a link to verify the account
+- Toggle between dark and light modes
+- Send an email with a link to reset the password
+- Send an email with a link to verify the account
 - Upload files to tasks
-- Send hourly email for overdue tasks
-- Send email for both assigned and unassigned tasks
+- Send hourly emails for overdue tasks
+- Send emails to both assigned and unassigned users
 
 
 
