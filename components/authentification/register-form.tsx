@@ -1,6 +1,5 @@
 "use client";
 
-import {Button} from "@/components/ui/button"
 import {
     Card,
     CardContent, CardDescription, CardHeader, CardTitle
@@ -10,6 +9,7 @@ import {Label} from "@/components/ui/label"
 import {useRegisterForm} from "@/hooks/auth/useRegisterForm";
 import {Alert, AlertDescription } from "@/components/ui/alert";
 import {ERROR_MESSAGES} from "@/lib/const/error";
+import {ButtonWithLoader} from "@/components/ui/ButtonWithLoader";
 
 export function RegisterForm() {
 
@@ -110,9 +110,9 @@ export function RegisterForm() {
                                         onChange={handleChange}
                                         required/>
                                 </div>
-                                <Button type="submit" className="w-full" disabled={disableSignUpButton}>
+                                <ButtonWithLoader type="submit" className="w-full" disabled={disableSignUpButton} loading={isLoading}>
                                     Sign Up
-                                </Button>
+                                </ButtonWithLoader>
                             </div>
                         </div>
                     </form>
