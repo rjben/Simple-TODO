@@ -2,6 +2,7 @@ import {NextResponse} from "next/server";
 import {auth} from "@/lib/auth/auth-signIn";
 import {TaskSchema} from "@/lib/zod/task-schema";
 import {prisma} from "@/lib/prisma";
+import {sendAssignedTaskNotification} from "@/lib/tasks/send-assigned-task-notification";
 
 // Create a new task
 export const POST = auth(async (req) => {
@@ -14,7 +15,7 @@ export const POST = auth(async (req) => {
     // Find the authenticated user by its mail
     const userAuthenticated = await prisma.user.findUnique({
         where: {email: req.auth.user.email!},
-        select: {id: true}
+        select: {id: true, name: true, email: true},
     });
 
     let parsed;
@@ -70,6 +71,11 @@ export const POST = auth(async (req) => {
                 tags: true, // Include the tags associated with the task
             },
         });
+
+        // Send the task to associated users
+        if (task?.assignedTo?.id && userAuthenticated?.name && task.title) {
+            await sendAssignedTaskNotification(task.assignedTo, userAuthenticated.name, task.title)
+        }
 
         return NextResponse.json(task, {status: 201});
     } catch (error) {

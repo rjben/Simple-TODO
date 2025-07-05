@@ -6,7 +6,10 @@ export type RouteParams = {
     params: Promise<{ id: string }>;
 }
 
-// Utility functions
+/**
+ * Retrieves the authenticated user based on the request.
+ * @param req
+ */
 export async function getAuthenticatedUser(req: NextAuthRequest) {
     if (!req?.auth?.user?.email) {
         return null;
@@ -19,16 +22,29 @@ export async function getAuthenticatedUser(req: NextAuthRequest) {
     });
 }
 
+/**
+ * Validates if the task is owned by the authenticated user.
+ * @param taskId
+ * @param userId
+ */
 export async function validateTaskOwnership(taskId: string, userId: string) {
     // Verify if the task is created by the authenticated user
     const task = await prisma.task.findUnique({
         where: { id: taskId },
-        select: { createdById: true }
+        select: { createdById: true, createdBy: true }
     });
 
-    return task && task.createdById === userId;
+    return {
+        isOwner: task && task.createdById === userId,
+        taskCreator: task ? task.createdBy : null
+    };
 }
 
+/**
+ * Parses the form data from the request and validates it against the TaskSchema.
+ * @param req
+ * @param createdById
+ */
 export async function parseTaskFormData(req: NextAuthRequest, createdById: string) {
     try {
         const formDataPayload = await req.formData();

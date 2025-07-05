@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { ERROR_MESSAGES } from "@/lib/const/error";
 import {NextAuthRequest} from "next-auth";
 import {getAuthenticatedUser, parseTaskFormData, RouteParams, validateTaskOwnership} from "@/lib/tasks/task-utils";
+import {sendAssignedTaskNotification} from "@/lib/tasks/send-assigned-task-notification";
 
 export const PUT = auth(async (req: NextAuthRequest, { params }: RouteParams) => {
     try {
@@ -22,7 +23,7 @@ export const PUT = auth(async (req: NextAuthRequest, { params }: RouteParams) =>
         }
 
         // Verify if the task is created by the authenticated user
-        const isOwner = await validateTaskOwnership(id, userAuthenticated.id);
+        const { isOwner, taskCreator } = await validateTaskOwnership(id, userAuthenticated.id);
         if (!isOwner) {
             return NextResponse.json(
                 { error: ERROR_MESSAGES.TASK_FORBIDDEN },
@@ -42,6 +43,14 @@ export const PUT = auth(async (req: NextAuthRequest, { params }: RouteParams) =>
             assignedToId,
             tags,
         } = parsed;
+
+        // Get the old task to check the modification
+        const oldTask = await prisma.task.findUnique({
+            where: { id },
+            select: {
+                assignedTo: true, // Include the user assigned to the task
+            },
+        });
 
         // Update the task in the database
         const updatedTask = await prisma.task.update({
@@ -66,6 +75,36 @@ export const PUT = auth(async (req: NextAuthRequest, { params }: RouteParams) =>
                 tags: true, // Include the tags associated with the task
             },
         });
+
+        // If the assigned user has changed,
+        // send an email notification to the new assigned user
+        // and the old assigned user
+        if (oldTask?.assignedTo?.id !== assignedToId) {
+            // for the new assigned user
+            if (updatedTask?.assignedTo?.id && taskCreator?.name && updatedTask.title) {
+                // Execute the notification not to block the response
+                void( async () => {
+                    try {
+                        await sendAssignedTaskNotification(updatedTask.assignedTo!, taskCreator.name, updatedTask.title)
+                    } catch (e) {
+                        console.error("Error sending assigned task notification:", e);
+                    }
+                })()
+            }
+
+            // for the old assigned user
+            if (oldTask?.assignedTo?.id && taskCreator?.name && updatedTask.title) {
+                // Execute the notification not to block the response
+                void (async () => {
+                    try {
+                        await sendAssignedTaskNotification(oldTask.assignedTo!, taskCreator.name, updatedTask.title, "updated")
+                    } catch (e) {
+                        console.error("Error sending updated task notification:", e);
+                    }
+                })()
+            }
+
+        }
 
         return NextResponse.json(updatedTask, { status: 200 });
 
@@ -100,7 +139,7 @@ export const DELETE = auth(async (req: NextAuthRequest, { params }: RouteParams)
         }
 
         // Verify if the task is created by the authenticated user
-        const isOwner = await validateTaskOwnership(id, userAuthenticated.id);
+        const { isOwner } = await validateTaskOwnership(id, userAuthenticated.id);
         if (!isOwner) {
             return NextResponse.json(
                 { error: ERROR_MESSAGES.TASK_FORBIDDEN },

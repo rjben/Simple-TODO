@@ -25,6 +25,40 @@ export default function TaskFilter() {
     const searchParams = useSearchParams();
 
 
+    // Take initial values from URL parameters
+    useEffect(() => {
+        const statusParam = searchParams.get("status");
+        const userIdParam = searchParams.get("assignedToId");
+        const orderByParam = searchParams.get("orderBy");
+        const orderDirParam = searchParams.get("orderDirection");
+        const titleParam = searchParams.get("title");
+
+        // Set initial state based on URL parameters
+        if (statusParam && ["TODO", "IN_PROGRESS", "DONE", "ALL"].includes(statusParam)) {
+            setStatus(statusParam as typeof status);
+        }
+
+        // If userIdParam is not null, set the selectedUserId state
+        if (userIdParam) {
+            setSelectedUserId(userIdParam);
+        }
+
+        // Set orderBy and orderDirection based on URL parameters
+        if (orderByParam && ["dueDate", "title", "status"].includes(orderByParam)) {
+            setOrderBy(orderByParam as typeof orderBy);
+        }
+
+        // If orderDirParam is not null, set the orderDirection state
+        if (orderDirParam && ["asc", "desc"].includes(orderDirParam)) {
+            setOrderDirection(orderDirParam as typeof orderDirection);
+        }
+
+        // Set initial search term from URL parameter
+        if (titleParam) {
+            setSearchTerm(titleParam);
+        }
+    }, []);
+
     // Update URL when filters change
     useEffect(() => {
         const params = new URLSearchParams(searchParams);
