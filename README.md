@@ -13,6 +13,7 @@ A modern, full-stack task management application built with Next.js, React, Pris
 - [Development](#development)
 - [Project Structure](#project-structure)
 - [Screenshots](#screenshots)
+- [Bonus](#bonus)
 
 ## Features
 
@@ -45,6 +46,8 @@ A modern, full-stack task management application built with Next.js, React, Pris
   - SQLite (can be configured for other databases)
   - Auth.js for authentication
   - bcrypt for password hashing
+  - node-mailer for sending emails
+  - node-cron for scheduling tasks
 
 - **Development Tools**:
   - ESLint
@@ -106,6 +109,7 @@ erDiagram
     USER ||--o{ SESSION : "has"
     TASK }o--o{ TAG : "TaskTags"
     VERIFICATION_TOKEN }o--o{ USER : "UserVerificationToken"
+    TASK ||--o{ ATTACHMENT : "has (TaskAttachments)"
     
     USER {
         string id PK "cuid()"
@@ -144,6 +148,16 @@ erDiagram
         string token
         datetime expires
         string identifier_token_composite UK
+    }
+    
+    ATTACHMENT {
+        string id PK "cuid()"
+        string taskId FK
+        string name
+        string url
+        int size
+        String type
+        datetime createdAt
     }
 ```
 
@@ -293,6 +307,14 @@ rjben-react-1/
 
 #### Create or Edit Task
 ![img_5.png](img_5.png)
+
+# BONUS
+- Toggle between dark and light mode
+- Send email with a link to reset the password
+- Send email with a link to verify the account
+- Upload files to tasks
+- Send hourly email for overdue tasks
+- Send email for both assigned and unassigned tasks
 
 
 
